@@ -21,7 +21,7 @@ from tools.fieldsets import remove_from_fieldsets, iterate_fields_from_fieldset
 from .forms import TableSettingsForm
 from .models import TableSettings
 from .changelist import ConfigurableChangeList
-from tools.csv_response import csv_response
+from tools.csv_response import csv_response, xlsx_response
 from config_app.models import CUSTOM_PROPERTY_TYPE_CHOICES, CustomProperty, CUSTOM_PROPERTY_MODEL_TYPES
 from BotGard.basemodel import botgard_base_model_patch_fieldsets, CREATION_FIELDS
 import config_app
@@ -350,7 +350,7 @@ class ConfigurableTable(admin.ModelAdmin, Configurable):
         configtable_urls = [
             re_path(r"^configuretable/$", admin_site.admin_view(self.configuretable_view), name='%s_%s_configuretable' % info),
             re_path(r"^configuretable/tree/$", admin_site.admin_view(self.tree_view), name='%s_%s_configuretable_tree' % info),
-            re_path(r"^csv/$",   admin_site.admin_view(self.csv_view), name='%s_%s_csv' % info),
+            re_path(r"^(?P<format>(csv|xlsx))/$", admin_site.admin_view(self.csv_view), name='%s_%s_csv' % info),
             re_path(r"^print/$", admin_site.admin_view(self.print_view), name='%s_%s_print' % info),
         ]
         return configtable_urls + urls
@@ -950,7 +950,7 @@ class ConfigurableTable(admin.ModelAdmin, Configurable):
     def print_view(self, request, extra_context=None):
         extra_context = extra_context or {}
         extra_context.update({"_for_print":True})
-        return self.csv_view(request, extra_context)
+        return self.csv_view(request, extra_context=extra_context)
 
     ITER_CHANGELIST_ROWS_PAGE_SIZE = 5000
     def iter_changelist_rows(
@@ -1035,7 +1035,7 @@ class ConfigurableTable(admin.ModelAdmin, Configurable):
         finally:
             request.GET = old_request_params
 
-    def csv_view(self, request, extra_context=None):
+    def csv_view(self, request, format: str = "csv", extra_context=None):
         from django.utils.html import escape
         import bs4 as bs
 
@@ -1089,7 +1089,13 @@ class ConfigurableTable(admin.ModelAdmin, Configurable):
             ctx.update(extra_context or {})
             return render(request, "config_tables/print_change_list.html", ctx)
         else:
-            return csv_response("%s.csv" % opts.verbose_name_plural, headers, res)
+            filename = opts.verbose_name_plural
+            if format == "csv":
+                return csv_response(f"{filename}.csv", headers, res)
+            elif format == "xlsx":
+                return xlsx_response(f"{filename}.xlsx", headers, res)
+            else:
+                raise ValueError(f"Unsupported format '{format}'")
 
     class Media:
         css = {"screen": (

@@ -63,8 +63,8 @@ $(function () {
         });*/
     });
 
-    function install_csv_export_warning() {
-        $(".csv-export-button").on("click", function(event) {
+    function install_export_warning(format) {
+        $(`.${format}-export-button`).on("click", function(event) {
             var $elem = $(event.target);
             var num_items = parseInt($elem.data("num-items"));
             var num_items_per_sec = parseInt($elem.data("num-items-per-sec"));
@@ -126,7 +126,8 @@ $(function () {
         }
     });
 
-    install_csv_export_warning();
+    install_export_warning("csv");
+    install_export_warning("xlsx");
     recall_search_focus();
     hook_search_focus_recall();
 });
