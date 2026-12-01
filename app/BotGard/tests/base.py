@@ -954,15 +954,24 @@ class ChangeListForm:
             self,
             override_params: Optional[dict] = None,
             expect_access: bool = True,
+            format: Literal["csv", "xslx"] = "csv",
     ) -> Optional[List[List[str]]]:
         response = self.parent.client.get(
-            reverse(f"admin:{self.app_name}_{self.model_name}_csv"),
+            reverse(f"admin:{self.app_name}_{self.model_name}_csv", args=(format, )),
             query_params=override_params if override_params is not None else self.query_params,
         )
         if expect_access:
             self.parent.assert_response(response, status=200)
-            reader = csv.reader(response.content.decode().splitlines())
-            return list(reader)
+            if format == "csv":
+                reader = csv.reader(response.content.decode().splitlines())
+                return list(reader)
+            else:
+                book = xlrd.open_workbook(file_contents=response.content, encoding_override="utf-8")
+                sheet = book.sheet_by_index(0)
+                return [
+                    [v.value for v in row]
+                    for row in sheet.get_rows()
+                ]
         else:
             if response.status_code == 302:
                 self.parent.assertIn("/login", response.headers["location"])
@@ -978,18 +987,21 @@ class ChangeListForm:
         old_value = ConfigurableTable.ITER_CHANGELIST_ROWS_PAGE_SIZE
         try:
             for i in range(2):
-                rows = self.get_csv_export(override_params=override_params)
-                self.parent.assertEqual(
-                    expected_rows,
-                    rows,
-                    "\nExpected:\n{}"
-                    "\nGot:\n{}"
-                    "\npage_size={}".format(
-                        '\n'.join(str(r)+',' for r in expected_rows),
-                        '\n'.join(str(r)+',' for r in rows),
-                        ConfigurableTable.ITER_CHANGELIST_ROWS_PAGE_SIZE,
+                for format in ("csv", "xlsx"):
+                    rows = self.get_csv_export(override_params=override_params, format=format)
+                    self.parent.assertEqual(
+                        expected_rows,
+                        rows,
+                        "\nExpected:\n{}"
+                        "\nGot:\n{}"
+                        "\nFormat: {}"
+                        "\npage_size={}".format(
+                            '\n'.join(str(r)+',' for r in expected_rows),
+                            '\n'.join(str(r)+',' for r in rows),
+                            format,
+                            ConfigurableTable.ITER_CHANGELIST_ROWS_PAGE_SIZE,
+                        )
                     )
-                )
 
                 ConfigurableTable.ITER_CHANGELIST_ROWS_PAGE_SIZE = max(2, len(expected_rows) // 3)
         finally:
