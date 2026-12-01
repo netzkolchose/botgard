@@ -98,7 +98,7 @@ sudo apt install postgresql-server-dev-all postgis
 sudo -u postgres psql
 
 # create user and database
-CREATE USER "botgard-user" WITH PASSWORD "botgard-password";
+CREATE USER "botgard-user" WITH PASSWORD 'botgard-password';
 CREATE DATABASE "botgard" ENCODING=UTF8 TEMPLATE=template0 OWNER="botgard-user";
 
 # allow the user to create databases (for unit-testing)
