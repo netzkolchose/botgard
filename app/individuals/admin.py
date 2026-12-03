@@ -29,7 +29,7 @@ from geo.columns import MAP_COLUMN_CSS, MAP_COLUMN_JS
 class DepartmentAdmin(ConfigurableTable):
 
     form = DepartmentForm
-    list_display = ('change_link_decorator', 'territory', 'code', 'name', 'list_link_decorator',
+    list_display = ('change_link_decorator', 'territory', 'code', 'name', 'list_alive_link_decorator',
                     'num_individuals_alive', 'num_species_alive',
                     'delete_link_decorator',
                     )
@@ -62,7 +62,7 @@ class DepartmentAdmin(ConfigurableTable):
 
 class TerritoryAdmin(ConfigurableTable):
     form = TerritoryForm
-    list_display = ('change_link_decorator', 'code', 'name', 'list_link_decorator',
+    list_display = ('change_link_decorator', 'code', 'name', 'list_alive_link_decorator',
                     'num_individuals_alive', 'num_species_alive',
                     'delete_link_decorator')
     list_display_links = ()

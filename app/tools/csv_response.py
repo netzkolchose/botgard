@@ -34,6 +34,7 @@ def xlsx_response(
         sheet_name: str = "1",
         min_col_width: int = 5,
 ):
+    headers = [str(h) for h in headers]
 
     book = xlwt.Workbook(encoding="utf-8")
     sheet = book.add_sheet(sheet_name)
