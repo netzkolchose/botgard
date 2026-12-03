@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 from django.shortcuts import render
 from django.urls import reverse
+from django.conf import settings
 from individuals.models import *
 from tools.permissions import *
 
@@ -89,7 +90,7 @@ def _checklist_view(request, Model, forId, outplantings_list):
         if "csv" in request.GET:
             return csv_response("%s-%s.csv" % (Model._meta.verbose_name, code_part), headers, rows)
         else:
-            return xlsx_response("%s-%s.xlsx" % (Model._meta.verbose_name, code_part), headers, rows)
+            return xlsx_response("%s-%s.%s" % (Model._meta.verbose_name, code_part, settings.EXCEL_EXTENSION), headers, rows)
 
     headers = _table_row(["", _("Nr."), _("Species"), _("Planted"), _("Died?"), _("Comment")])
     rows = []

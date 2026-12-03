@@ -12,7 +12,7 @@ from django.utils.encoding import force_str
 from django.utils.translation import gettext as _
 from django.http import HttpResponse
 from django.urls import reverse
-from operator import itemgetter
+from django.conf import settings
 import django.core.exceptions
 from django.contrib.admin.utils import label_for_field
 from django.contrib.auth import get_user_model
@@ -1093,7 +1093,7 @@ class ConfigurableTable(admin.ModelAdmin, Configurable):
             if format == "csv":
                 return csv_response(f"{filename}.csv", headers, res)
             elif format == "xlsx":
-                return xlsx_response(f"{filename}.xlsx", headers, res)
+                return xlsx_response(f"{filename}.{settings.EXCEL_EXTENSION}", headers, res)
             else:
                 raise ValueError(f"Unsupported format '{format}'")
 

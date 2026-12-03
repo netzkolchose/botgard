@@ -37,6 +37,8 @@ TIME_ZONE = decouple.config('DJANGO_TIME_ZONE', default='Europe/Berlin')
 
 MAP_TILE_URL = decouple.config("MAP_TILE_URL", default="/geo/raster-tiles/{z}/{x}/{y}.png")
 
+EXCEL_EXTENSION = decouple.config("EXCEL_EXTENSION", default="xls")
+
 # ------------
 
 STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.ManifestStaticFilesStorage'
