@@ -11,7 +11,7 @@ from .models import *
 class FamilyAdmin(ConfigurableTable):
     form = FamilyForm
     list_display = ('change_link_decorator', 'family', 'genus', 'genus_author', 'subfamily', 'tribus', 'subtribus',
-                    'delete_link_decorator')
+                    )
     search_fields = search_fields_compatible(
         ('family', 'genus', 'genus_author', 'subfamily', 'tribus', 'subtribus')
     )
@@ -46,7 +46,6 @@ class SpeciesAdmin(ConfigurableTable):
         'area_of_distribution_etikettxt',
         'search_individuals_link_decorator', 'search_seeds_link_decorator', 'availability_decorator',
         'alive_individuals_decorator',
-        'delete_link_decorator',
     )
     blacklist = ("id", "__str__")
     list_filter = (

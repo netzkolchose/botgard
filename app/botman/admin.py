@@ -43,7 +43,7 @@ class BotanicGardenAdmin(ConfigurableTable):
     list_display = ('change_link_decorator', #'number',
                     'name', 'code', 'phone',
                     'website_link_decorator', 'email_link_decorator', 'label_link_decorator',
-                    'delete_link_decorator')
+                    )
     blacklist = ("id", "__str__", "website", "email")
 
     search_fields = search_fields_compatible(['number', 'name', 'code', 'address'])

@@ -23,7 +23,7 @@ class TestConfigTables(TestBase):
         cl.assert_columns([
             'change_link_decorator', 'name', 'code', 'phone',
             'website_link_decorator', 'email_link_decorator',
-            'label_link_decorator', 'delete_link_decorator',
+            'label_link_decorator',
         ])
 
         prop_garden = CustomProperty.objects.get(name="garden_important")
@@ -47,7 +47,6 @@ class TestConfigTables(TestBase):
             'area_of_distribution_etikettxt',
             'search_individuals_link_decorator', 'search_seeds_link_decorator', 'availability_decorator',
             'alive_individuals_decorator',
-            'delete_link_decorator',
         ])
 
         prop_garden = CustomProperty.objects.get(name="garden_important")

@@ -31,7 +31,6 @@ class DepartmentAdmin(ConfigurableTable):
     form = DepartmentForm
     list_display = ('change_link_decorator', 'territory', 'code', 'name', 'list_alive_link_decorator',
                     'num_individuals_alive', 'num_species_alive',
-                    'delete_link_decorator',
                     )
     list_display_links = ()
     list_filter = (
@@ -64,7 +63,7 @@ class TerritoryAdmin(ConfigurableTable):
     form = TerritoryForm
     list_display = ('change_link_decorator', 'code', 'name', 'list_alive_link_decorator',
                     'num_individuals_alive', 'num_species_alive',
-                    'delete_link_decorator')
+                    )
     list_display_links = ()
     search_fields = search_fields_compatible(('code', 'name'))
     ordering = ('code',)
