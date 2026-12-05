@@ -120,7 +120,7 @@ def _render_label(request: HttpRequest, label_pk: int, instance_pk: int):
         label=label,
         context=context,
         filename=filename,
-        label_url=reverse("labels:individual", args=(label_pk, instance_pk))
+        label_url=reverse(f"labels:{label.type}", args=(label_pk, instance_pk))
     )
 
 
@@ -156,7 +156,11 @@ def _render_impl(
                     filename, fmt,
                     fmt,
                 ))
-            markup += "<br>" + " • ".join(links)
+            if label.format != "svg":
+                markup = f"""<div class="label-container">{markup}</div>"""
+            else:
+                markup = f"""{markup}<br/>"""
+            markup = f"""{markup}{' • '.join(links)}"""
         return HttpResponse(markup)
 
     else:

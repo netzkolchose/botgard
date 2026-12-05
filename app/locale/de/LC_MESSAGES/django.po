@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-09 00:13+0100\n"
+"POT-Creation-Date: 2026-12-05 12:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -47,11 +47,11 @@ msgstr "geändert am"
 msgid "Changes"
 msgstr "Änderungen"
 
-#: BotGard/settings.py:188
+#: BotGard/settings.py:190
 msgid "German"
 msgstr "Deutsch"
 
-#: BotGard/settings.py:189
+#: BotGard/settings.py:191
 msgid "English"
 msgstr "Englisch"
 
@@ -88,61 +88,81 @@ msgstr "Übermitteln"
 #: config_app/models/customprops.py:27
 #: demo-data/labels/individual-multipage-inner.html:5
 #: individuals/models/individual.py:258 individuals/models/individual.py:769
-#: individuals/models/outplanting.py:99 species/models.py:59
+#: individuals/models/outplanting.py:99
+#: scratchpad/labels-hamburg/indi_html_compact.html:5
+#: scratchpad/labels-hamburg/indi_html_fullpage.html:5 species/models.py:59
 #: species/models.py:70 species/models.py:289
 msgid "genus"
 msgstr "Gattung"
 
 #: BotGard/tests/data/label-individual-complex.html:10
 #: demo-data/labels/individual-multipage-inner.html:10
-#: individuals/models/individual_base.py:143
+#: individuals/models/individual_base.py:144
+#: scratchpad/labels-hamburg/indi_html_compact.html:10
+#: scratchpad/labels-hamburg/indi_html_fullpage.html:10
 msgid "collecting place description"
 msgstr "Fundort - detail."
 
 #: BotGard/tests/data/label-individual-complex.html:14
 #: demo-data/labels/individual-multipage-inner.html:14
-#: individuals/models/individual_base.py:144
+#: individuals/models/individual_base.py:145
+#: scratchpad/labels-hamburg/indi_html_compact.html:14
+#: scratchpad/labels-hamburg/indi_html_fullpage.html:14
 msgid "collector's name"
 msgstr "Sammlername"
 
 #: BotGard/tests/data/label-individual-complex.html:17
 #: demo-data/labels/individual-multipage-inner.html:17
-#: individuals/models/individual_base.py:146
+#: individuals/models/individual_base.py:147
+#: scratchpad/labels-hamburg/indi_html_compact.html:17
+#: scratchpad/labels-hamburg/indi_html_fullpage.html:17
 msgid "collection number"
 msgstr "Sammelnummer"
 
 #: BotGard/tests/data/label-individual-complex.html:20
 #: demo-data/labels/individual-multipage-inner.html:20
-#: individuals/models/individual_base.py:149
+#: individuals/models/individual_base.py:150
+#: scratchpad/labels-hamburg/indi_html_compact.html:20
+#: scratchpad/labels-hamburg/indi_html_fullpage.html:20
 msgid "collection date"
 msgstr "Sammeldatum"
 
 #: BotGard/tests/data/label-individual-complex.html:24
-#: demo-data/labels/individual-multipage-inner.html:24 species/admin.py:88
+#: demo-data/labels/individual-multipage-inner.html:24
+#: scratchpad/labels-hamburg/indi_html_compact.html:24
+#: scratchpad/labels-hamburg/indi_html_fullpage.html:24 species/admin.py:87
 msgid "distribution"
 msgstr "Verbreitung"
 
 #: BotGard/tests/data/label-individual-complex.html:30
 #: demo-data/labels/individual-multipage-inner.html:30 entrybook/admin.py:70
-#: entrybook/models/entry.py:62 individuals/admin.py:225
+#: entrybook/models/entry.py:62 individuals/admin.py:224
 #: individuals/models/individual.py:59
+#: scratchpad/labels-hamburg/indi_html_compact.html:30
+#: scratchpad/labels-hamburg/indi_html_fullpage.html:30
 msgid "source"
 msgstr "Quelle"
 
 #: BotGard/tests/data/label-individual-complex.html:33
 #: demo-data/labels/individual-multipage-inner.html:33
-#: individuals/models/individual_base.py:128
+#: individuals/models/individual_base.py:129
+#: scratchpad/labels-hamburg/indi_html_compact.html:33
+#: scratchpad/labels-hamburg/indi_html_fullpage.html:33
 msgid "date of receipt"
 msgstr "Eingangsdatum"
 
 #: BotGard/tests/data/label-individual-complex.html:36
 #: demo-data/labels/individual-multipage-inner.html:36
-#: individuals/models/individual_base.py:130
+#: individuals/models/individual_base.py:131
+#: scratchpad/labels-hamburg/indi_html_compact.html:36
+#: scratchpad/labels-hamburg/indi_html_fullpage.html:36
 msgid "received as"
 msgstr "Eingangsform"
 
 #: BotGard/tests/data/label-individual-page.html:24
 #: demo-data/labels/individual-multipage-outer.html:24
+#: scratchpad/labels-hamburg/indi_html_compact-page.html:24
+#: scratchpad/labels-hamburg/indi_html_fullpage-page.html:24
 msgid "page"
 msgstr "Seite"
 
@@ -261,7 +281,7 @@ msgstr "IPEN-Kürzel"
 
 #: botman/models/bgci_gardens.py:23 botman/models/garden.py:42
 #: config_app/models/customprops.py:79 entrybook/models/dispatch.py:107
-#: individuals/models/individual_base.py:94
+#: individuals/models/individual_base.py:95
 msgid "name"
 msgstr "Name"
 
@@ -440,7 +460,7 @@ msgstr "Gartennummer"
 
 #: botman/models/garden.py:52 entrybook/models/dispatch.py:93
 #: individuals/models/individual.py:585
-#: individuals/models/individual_base.py:159
+#: individuals/models/individual_base.py:160
 #: individuals/models/outplanting.py:41
 #: individuals/templates/individuals/species_audit_widget.html:10
 #: meta/models/project.py:65 plantimages/models.py:12 species/models.py:184
@@ -464,13 +484,11 @@ msgstr "ganzer Name"
 
 #: botman/models/garden.py:83
 msgid ""
-"Each line in the address is available separately, e.g. "
-"{{obj.botanicgarden.address_lines.0}}, "
-"{{obj.botanicgarden.address_lines.1}}, aso. "
+"Each line in the address is available separately, e.g. {{obj.botanicgarden."
+"address_lines.0}}, {{obj.botanicgarden.address_lines.1}}, aso. "
 msgstr ""
-"Jede Zeile der Adresse ist einzeln verfügbar, z.B. "
-"{{obj.botanicgarden.address_lines.0}}, "
-"{{obj.botanicgarden.address_lines.1}}, usw."
+"Jede Zeile der Adresse ist einzeln verfügbar, z.B. {{obj.botanicgarden."
+"address_lines.0}}, {{obj.botanicgarden.address_lines.1}}, usw."
 
 #: botman/models/garden.py:123 individuals/models/individual.py:778
 #: labels/__init__.py:81 labels/models.py:223
@@ -721,7 +739,7 @@ msgid "Specimen"
 msgstr "Herbarbeleg"
 
 #: config_app/models/customprops.py:34 entrybook/models/entry.py:96
-#: individuals/models/individual_base.py:117
+#: individuals/models/individual_base.py:118
 #: individuals/templates/individuals/species_audit_widget.html:9
 #: meta/models/literature.py:17 meta/models/literature.py:18
 #: species/models.py:188
@@ -871,6 +889,7 @@ msgid "user"
 msgstr "Benutzer"
 
 #: config_tables/templates/config_tables/change_list.html:11
+#: config_tables/templates/config_tables/change_list.html:19
 msgid "The export will take approximately <sec> seconds, continue?"
 msgstr "The Export wird etwa <sec> Sekunden dauern, fortsetzen?"
 
@@ -879,11 +898,16 @@ msgstr "The Export wird etwa <sec> Sekunden dauern, fortsetzen?"
 msgid "CSV-Export %(num_list_items)s lines"
 msgstr "CSV-Export %(num_list_items)s Zeilen"
 
-#: config_tables/templates/config_tables/change_list.html:17
+#: config_tables/templates/config_tables/change_list.html:21
+#: individuals/templates/individuals/checklist.html:14
+msgid "Excel-Export"
+msgstr "Excel-Export"
+
+#: config_tables/templates/config_tables/change_list.html:25
 msgid "Print view"
 msgstr "Druckansicht"
 
-#: config_tables/templates/config_tables/change_list.html:21
+#: config_tables/templates/config_tables/change_list.html:29
 #: config_tables/templates/config_tables/configuretable.html:18
 msgid "Configure table"
 msgstr "Tabelle bearbeiten"
@@ -963,15 +987,15 @@ msgstr "90 (Kulturpflanze/Samen wechselnder Herkünfte)"
 msgid "W (Wildsamen)"
 msgstr "W (Wildsamen)"
 
-#: entrybook/admin.py:79 individuals/admin.py:218
+#: entrybook/admin.py:79 individuals/admin.py:217
 msgid "habitat"
 msgstr "Herkunft"
 
-#: entrybook/admin.py:86 individuals/admin.py:228
+#: entrybook/admin.py:86 individuals/admin.py:227
 msgid "miscellaneous"
 msgstr "Verschiedenes"
 
-#: entrybook/admin.py:96 individuals/admin.py:235
+#: entrybook/admin.py:96 individuals/admin.py:234
 #: individuals/models/individual.py:757 species/models.py:330
 msgid "seeds"
 msgstr "Samen"
@@ -1042,7 +1066,7 @@ msgid "transfer by"
 msgstr "Abgabe durch"
 
 #: entrybook/models/dispatch.py:99 entrybook/models/entry.py:89
-#: individuals/models/individual_base.py:182
+#: individuals/models/individual_base.py:183
 msgid "project assignment"
 msgstr "Projektzuordnung"
 
@@ -1052,7 +1076,7 @@ msgstr "Projektzuordnung"
 msgid "create label"
 msgstr "Etikett erstellen"
 
-#: entrybook/models/dispatch.py:151 entrybook/models/entry.py:178
+#: entrybook/models/dispatch.py:151 entrybook/models/entry.py:192
 #: individuals/models/individual.py:410 meta/models/project.py:18
 msgid "projects"
 msgstr "Projekte"
@@ -1061,7 +1085,7 @@ msgstr "Projekte"
 msgid "entries"
 msgstr "Eingänge"
 
-#: entrybook/models/entry.py:43 individuals/models/individual_base.py:140
+#: entrybook/models/entry.py:43 individuals/models/individual_base.py:141
 msgid "collecting country"
 msgstr "Fundort - Land"
 
@@ -1089,9 +1113,13 @@ msgid "Seed/individual entry"
 msgstr "Eingang"
 
 #: entrybook/models/entry.py:171 individuals/models/individual.py:403
-#: individuals/models/individual_base.py:152
+#: individuals/models/individual_base.py:153
 msgid "collecting coordinates"
 msgstr "Fundort - Koordinaten"
+
+#: entrybook/models/entry.py:185 individuals/models/individual.py:395
+msgid "Map found coordinates"
+msgstr "Karte - Fundort"
 
 #: entrybook/templates/admin/entrybook/submit_line.html:6
 msgid "Save as individual"
@@ -1178,7 +1206,7 @@ msgid "date created"
 msgstr "Erstellt am"
 
 #: herbaria/models/herbarium.py:41 herbaria/models/specimen.py:120
-#: individuals/views/checklist_views.py:90
+#: individuals/views/checklist_views.py:95
 msgid "Comment"
 msgstr "Bemerkungen"
 
@@ -1234,7 +1262,7 @@ msgstr "3D getrocknet"
 msgid "Specimens"
 msgstr "Herbarbelege"
 
-#: herbaria/models/specimen.py:89 individuals/models/individual_base.py:82
+#: herbaria/models/specimen.py:89 individuals/models/individual_base.py:83
 msgid "accession #"
 msgstr "Akzessionsnummer"
 
@@ -1279,7 +1307,7 @@ msgstr "{} Samen zu {} hinzugefügt"
 msgid "{} seeds removed from {}"
 msgstr "{} Samen aus {} entfernt"
 
-#: individuals/admin.py:376
+#: individuals/admin.py:375
 #, python-format
 msgid "View %s"
 msgstr "%s ansehen"
@@ -1374,10 +1402,6 @@ msgstr "Standorte"
 msgid "Map"
 msgstr "Karte"
 
-#: individuals/models/individual.py:395
-msgid "Map found coordinates"
-msgstr "Karte - Fundort"
-
 #: individuals/models/individual.py:580 individuals/models/outplanting.py:30
 #: individuals/models/outplanting.py:107 meta/models/literature.py:84
 msgid "location"
@@ -1466,7 +1490,7 @@ msgstr "Sporen"
 
 #: individuals/models/individual_base.py:46
 #: individuals/models/individual_base.py:53
-#: individuals/models/individual_base.py:213 tickets/models.py:24
+#: individuals/models/individual_base.py:214 tickets/models.py:24
 #: tools/countries.py:264
 msgid "unknown"
 msgstr "unbekannt"
@@ -1495,69 +1519,69 @@ msgstr "kultivierte Wildpflanze"
 msgid "cultivated plant"
 msgstr "kultiviertes Gartenmaterial"
 
-#: individuals/models/individual_base.py:89
+#: individuals/models/individual_base.py:90
 msgid "code of origin"
 msgstr "Herkunftscode"
 
-#: individuals/models/individual_base.py:100
+#: individuals/models/individual_base.py:101
 #: individuals/templates/individuals/species_audit_widget.html:7
 msgid "plant categorized by"
 msgstr "Pflanze bestimmt von"
 
-#: individuals/models/individual_base.py:103
+#: individuals/models/individual_base.py:104
 #: individuals/templates/individuals/species_audit_widget.html:8
 msgid "categorized at"
 msgstr "Pflanze bestimmt am"
 
-#: individuals/models/individual_base.py:107
+#: individuals/models/individual_base.py:108
 msgid "received as species"
 msgstr "Erhalten als Art"
 
-#: individuals/models/individual_base.py:111
+#: individuals/models/individual_base.py:112
 msgid "comment (determination)"
 msgstr "Bemerkung (Bestimmung)"
 
-#: individuals/models/individual_base.py:134
+#: individuals/models/individual_base.py:135
 msgid "External order number"
 msgstr "Externe Bestellnummer"
 
-#: individuals/models/individual_base.py:158
+#: individuals/models/individual_base.py:159
 msgid "gender"
 msgstr "Geschlecht"
 
-#: individuals/models/individual_base.py:167
+#: individuals/models/individual_base.py:168
 msgid "seed available"
 msgstr "Samen vorhanden"
 
-#: individuals/models/individual_base.py:169 individuals/numbers.py:268
+#: individuals/models/individual_base.py:170 individuals/numbers.py:268
 msgid "order number"
 msgstr "Bestellnummer"
 
-#: individuals/models/individual_base.py:173
+#: individuals/models/individual_base.py:174
 msgid "seed's collection date"
 msgstr "Sameneingangsdatum"
 
-#: individuals/models/individual_base.py:174
+#: individuals/models/individual_base.py:175
 msgid "seed in stock"
 msgstr "Samen in Lager"
 
-#: individuals/models/individual_base.py:177
+#: individuals/models/individual_base.py:178
 msgid "sowing number"
 msgstr "Aussaatnummer"
 
-#: individuals/models/individual_base.py:189
+#: individuals/models/individual_base.py:190
 msgid "import reference"
 msgstr "Import-Referenz"
 
-#: individuals/models/individual_base.py:191
+#: individuals/models/individual_base.py:192
 msgid "a reference number in an external data source"
 msgstr "Eine Referenznummer in einer externen Datenquelle"
 
-#: individuals/models/individual_base.py:194
+#: individuals/models/individual_base.py:195
 msgid "status"
 msgstr "Status"
 
-#: individuals/models/individual_base.py:204
+#: individuals/models/individual_base.py:205
 msgid "collecting country name"
 msgstr "Fundort - Ländername"
 
@@ -1772,41 +1796,44 @@ msgstr "Verhältnis lebender/gepflanzter Gattungen"
 msgid "CSV-Export"
 msgstr "CSV-Export"
 
-#: individuals/templates/individuals/checklist.html:18
+#: individuals/templates/individuals/checklist.html:19
 #, python-format
 msgid "There are %(result_len)s alive individuals registered"
 msgstr "Es sind %(result_len)s lebende Individuen erfasst"
 
-#: individuals/templates/individuals/checklist.html:20
+#: individuals/templates/individuals/checklist.html:21
 #, python-format
 msgid "There are %(result_len)s individuals registered"
 msgstr "Es sind %(result_len)s Individuen erfasst"
 
-#: individuals/views/checklist_views.py:71
+#: individuals/views/checklist_views.py:74
 msgid "Department"
 msgstr "Abteilung"
 
-#: individuals/views/checklist_views.py:72
-#: individuals/views/checklist_views.py:90
+#: individuals/views/checklist_views.py:75
+#: individuals/views/checklist_views.py:95
 msgid "Nr."
 msgstr "Nr."
 
-#: individuals/views/checklist_views.py:73
-#: individuals/views/checklist_views.py:90
+#: individuals/views/checklist_views.py:76
+#: individuals/views/checklist_views.py:95
 msgid "Species"
 msgstr "Art"
 
-#: individuals/views/checklist_views.py:74
-#: individuals/views/checklist_views.py:90
+#: individuals/views/checklist_views.py:77
+#: individuals/views/checklist_views.py:95
 msgid "Planted"
 msgstr "Gepflanzt"
 
-#: individuals/views/checklist_views.py:75
-#: individuals/views/checklist_views.py:90
+#: individuals/views/checklist_views.py:78
+msgid "Died"
+msgstr "Gestorben"
+
+#: individuals/views/checklist_views.py:95
 msgid "Died?"
 msgstr "Gestorben?"
 
-#: individuals/views/checklist_views.py:106
+#: individuals/views/checklist_views.py:111
 msgid "Inventory list"
 msgstr "Bestandsliste"
 
@@ -1935,11 +1962,11 @@ msgstr "Etikett.pdf"
 msgid "❓ Documentation"
 msgstr "❓ Dokumentation"
 
-#: labels/templates/labels/change_form.html:46
-msgid "original"
-msgstr "Original"
+#: labels/templates/labels/change_form.html:47
+msgid "template"
+msgstr "Vorlage"
 
-#: labels/templates/labels/change_form.html:55 tickets/models.py:12
+#: labels/templates/labels/change_form.html:56 tickets/models.py:12
 msgid "new"
 msgstr "Neu"
 
@@ -2285,7 +2312,7 @@ msgstr "Sie haben leider keine Berechtigung, den Katalog zu finalisieren"
 msgid "Return to catalog"
 msgstr "Zurück zu Katalog"
 
-#: species/admin.py:96
+#: species/admin.py:95
 msgid "additional"
 msgstr "Zusätzliches"
 
@@ -2407,13 +2434,11 @@ msgstr "Ganzer Artenname (ohne Autor)"
 
 #: species/models.py:276
 msgid ""
-"Area of distribution (each line separate, access with "
-"{{obj.species.distribution_lines.0}}, {{obj.species.distribution_lines.0}}, "
-"aso...)"
+"Area of distribution (each line separate, access with {{obj.species."
+"distribution_lines.0}}, {{obj.species.distribution_lines.0}}, aso...)"
 msgstr ""
-"Verbreitungsgebiet (jede Zeile getrennt erreichbar mit "
-"{{obj.species.distribution_lines.0}}, {{obj.species.distribution_lines.0}}, "
-"usw...)"
+"Verbreitungsgebiet (jede Zeile getrennt erreichbar mit {{obj.species."
+"distribution_lines.0}}, {{obj.species.distribution_lines.0}}, usw...)"
 
 #: species/models.py:309 tickets/models.py:125 tickets/models.py:127
 msgid "check"
@@ -2618,6 +2643,9 @@ msgstr "Alle Etiketten erstellt. Als 'abgearbeitet' markieren!"
 #: tickets/views.py:99
 msgid "show ticket: "
 msgstr "Ticket anzeigen: "
+
+#~ msgid "original"
+#~ msgstr "Original"
 
 #~ msgid "Could not find a free accession_number in time, sorry"
 #~ msgstr "Leider keine freie Akzessionsnummer gefunden"
