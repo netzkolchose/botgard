@@ -1,4 +1,4 @@
-# BotGard 3.0
+# BotGard 3.1
 
 [![tests-ubuntu](https://github.com/netzkolchose/botgard/actions/workflows/unittests.yml/badge.svg)](https://github.com/netzkolchose/botgard/actions/workflows/unittests.yml)
 
@@ -18,7 +18,7 @@ See [Features wiki page](https://github.com/netzkolchose/botgard/wiki/Features-(
 To run the System in production mode you'll need:
 - Linux or FreeBSD 
 - Python 3.10
-- PostgreSQL and postgis (recommended) (https://docs.djangoproject.com/en/5.2/ref/contrib/gis/install/postgis/)
+- PostgreSQL 7.4 and postgis (recommended) (https://docs.djangoproject.com/en/5.2/ref/contrib/gis/install/postgis/)
 - sqlite3 and spatialite as alternative (https://docs.djangoproject.com/en/5.2/ref/contrib/gis/install/spatialite/)
 - nginx
 - latex live
@@ -29,7 +29,7 @@ To run the System in production mode you'll need:
 The following **environment variables** will be used by
 [app/BotGard/settings.py](app/BotGard/settings.py) if present.
 
-You can also define an `.env` or `ini' file to store these value 
+You can also define an `.env` or `ini` file to store these value 
 (See python-decouple [documentation](https://github.com/HBNetwork/python-decouple?tab=readme-ov-file#where-is-the-settings-data-stored))
 
 You can copy the [app/.env-example](app/.env-example) file to `app/.env` and adjust it to your needs. 
@@ -72,6 +72,8 @@ After that you can just run the development server with:
 ./manage.py runserver
 ```
 
+Read [config_app/README.md](app/config_app/README.md) for details about custom settings of individual deployments.
+
 #### Demo data
 
 To create some demo gardens, species and individuals in your database run
@@ -96,7 +98,7 @@ sudo apt install postgresql-server-dev-all postgis
 sudo -u postgres psql
 
 # create user and database
-CREATE USER "botgard-user" WITH PASSWORD "botgard-password";
+CREATE USER "botgard-user" WITH PASSWORD 'botgard-password';
 CREATE DATABASE "botgard" ENCODING=UTF8 TEMPLATE=template0 OWNER="botgard-user";
 
 # allow the user to create databases (for unit-testing)
@@ -155,8 +157,38 @@ and imported into a **newly created database** via:
 ./manage.py loaddata dump-file.json
 ```
 
-The import requires about 10-15 minutes per 100k objects...
+This is a **very slow process**. 
 
+### Data migration via postgres
+
+A much faster approach (only seconds) is to move data from one postgres database to another 
+(assuming it's name is `botgard`):
+```shell
+# on source system
+sudo -u postgres pg_dump --no-owner botgard > dump-file.sql
+
+# on target system
+sudo -u postgres psql
+# if there is already a database, remove it
+DROP DATABASE "botgard";
+# create new database
+CREATE DATABASE "botgard" ENCODING=UTF8 TEMPLATE=template0 OWNER="postgres";
+# leave psql by pressing CTRL+D
+# .. create postgis extension as explained above .. 
+
+# import the dump
+sudo -u postgres psql -f dump-file.sql -d botgard
+```
+
+To create the table for a different user than `postgres`:
+```shell
+CREATE DATABASE "botgard" ENCODING=UTF8 TEMPLATE=template0 OWNER="example-user";
+# leave psql by pressing CTRL+D
+
+# import the dump
+sudo -u postgres PGOPTIONS='-c role=example-user' psql -f dump-file.sql -d botgard
+
+```
 
 ## Documentation
 

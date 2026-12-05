@@ -4,13 +4,21 @@
 {% block object-tools-items %}
 
 
-        <li><a href="{% url opts|admin_urlname:'csv' %}{% if queries_serialized %}?{{ queries_serialized }}{% endif %}"
+        <li><a href="{% url opts|admin_urlname:'csv' 'csv' %}{% if queries_serialized %}?{{ queries_serialized }}{% endif %}"
                class="csv-export-button"
                data-num-items="{{ num_list_items }}"
                data-num-items-per-sec="{{ num_list_items_per_sec }}"
                data-confirmation-text="{% trans 'The export will take approximately <sec> seconds, continue?' %}"
             >
             {% blocktrans %}CSV-Export {{ num_list_items }} lines{% endblocktrans %}
+        </a></li>
+        <li><a href="{% url opts|admin_urlname:'csv' 'xlsx' %}{% if queries_serialized %}?{{ queries_serialized }}{% endif %}"
+               class="xlsx-export-button"
+               data-num-items="{{ num_list_items }}"
+               data-num-items-per-sec="{{ num_list_items_per_sec }}"
+               data-confirmation-text="{% trans 'The export will take approximately <sec> seconds, continue?' %}"
+        >
+            {% blocktrans %}Excel-Export{% endblocktrans %}
         </a></li>
 
         <li><a href="{% url opts|admin_urlname:'print' %}{% if queries_serialized %}?{{ queries_serialized }}{% endif %}">

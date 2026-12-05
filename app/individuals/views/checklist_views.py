@@ -1,13 +1,16 @@
+import re
+
 from django.http import HttpResponse
 from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 from django.shortcuts import render
 from django.urls import reverse
+from django.conf import settings
 from individuals.models import *
 from tools.permissions import *
 
 from tools.admin_extensions import minimal_admin_context
-from tools.csv_response import csv_response
+from tools.csv_response import csv_response, xlsx_response
 
 
 def unescape(x):
@@ -66,13 +69,13 @@ def _checklist_view(request, Model, forId, outplantings_list):
         location_code = territory.code
 
     # simplified CSV response
-    if "csv" in request.GET:
+    if "csv" in request.GET or "xlsx" in request.GET:
         headers = (
             _("Department"),
             _("Nr."),
             _("Species"),
             _("Planted"),
-            _("Died?"),
+            _("Died"),
         )
         rows = [("%s" % o.department.full_code,
                  "%s" % o.individual.accession_number + (
@@ -83,9 +86,11 @@ def _checklist_view(request, Model, forId, outplantings_list):
                  "%s" % o.date if o.date else "",
                  "%s" % o.plant_died if o.plant_died else "",
                 ) for o in outplantings_list]
-        import re
         code_part = re.sub(r" |_|\(|\)", "-", location_code)
-        return csv_response("%s-%s.csv" % (Model._meta.verbose_name, code_part), headers, rows)
+        if "csv" in request.GET:
+            return csv_response("%s-%s.csv" % (Model._meta.verbose_name, code_part), headers, rows)
+        else:
+            return xlsx_response("%s-%s.%s" % (Model._meta.verbose_name, code_part, settings.EXCEL_EXTENSION), headers, rows)
 
     headers = _table_row(["", _("Nr."), _("Species"), _("Planted"), _("Died?"), _("Comment")])
     rows = []
@@ -105,7 +110,7 @@ def _checklist_view(request, Model, forId, outplantings_list):
     ctx = minimal_admin_context(request, Model,
         title=_("Inventory list") + " %s - %s" % (location_name, timezone.now().date()),
         extra={
-            "alive": request.GET.get("alive") or 0,
+            "alive": request.GET.get("alive") or "0",
             "headers": headers,
             "rows": "\n".join(rows),
             'territory': instance,
@@ -117,7 +122,7 @@ def _checklist_view(request, Model, forId, outplantings_list):
 
 @login_required
 def checklist_territory(request, forId):
-    is_alive = bool(request.GET.get("alive"))
+    is_alive = request.GET.get("alive") in ("1", 1)
 
     qset = Outplanting.objects.filter(department__territory=forId)
     if is_alive:
@@ -128,7 +133,7 @@ def checklist_territory(request, forId):
 
 @login_required
 def checklist_department(request, forId):
-    is_alive = bool(request.GET.get("alive"))
+    is_alive = request.GET.get("alive") in ("1", 1)
 
     qset = Outplanting.objects.filter(department=forId)
     if is_alive:

@@ -17,7 +17,7 @@
     {% block object-tools %}
         {% if not is_popup %}
         <ul class="object-tools">
-            <li><a href="{% url 'labels:doc_template' %}">
+            <li><a target="_blank" href="{% url 'labels:doc_template' %}">
                 {% trans '❓ Documentation' %}
             </a></li>
         </ul>
@@ -33,17 +33,18 @@
 
     <style>
         .svg-preview { overflow: hidden; }
-        .svg-preview svg { border: 1px solid #eee; }
+        .svg-preview svg, .svg-preview .label-container { border: 2px solid #888; }
 
         @media (prefers-color-scheme: dark) {
-            .svg-preview svg { background: #e0e0e0; }
+            .svg-preview svg, .svg-preview .label-container { background: #e0e0e0; }
+            .svg-preview .label-container { color: #000; }
         }
     </style>
 
     <div style="display: grid; grid-template-columns: .3fr .3fr; grid-gap: 10px;">
         <div>
             <div class="svg-preview">{{ markup_plain|safe }}</div>
-            <p>{% trans 'original' %}</p>
+            <p>{% trans 'template' %}</p>
         </div>
         <div>
             <div id="svg-example" class="svg-preview"
