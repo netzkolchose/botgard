@@ -165,7 +165,7 @@ A much faster approach (only seconds) is to move data from one postgres database
 (assuming it's name is `botgard`):
 ```shell
 # on source system
-sudo -u postgres pg_dump botgard > dump-file.sql
+sudo -u postgres pg_dump --no-owner botgard > dump-file.sql
 
 # on target system
 sudo -u postgres psql
@@ -174,9 +174,20 @@ DROP DATABASE "botgard";
 # create new database
 CREATE DATABASE "botgard" ENCODING=UTF8 TEMPLATE=template0 OWNER="postgres";
 # leave psql by pressing CTRL+D
+# .. create postgis extension as explained above .. 
 
 # import the dump
-sudo -u postgres psql -f dump-file.sql botgard
+sudo -u postgres psql -f dump-file.sql -d botgard
+```
+
+To create the table for a different user than `postgres`:
+```shell
+CREATE DATABASE "botgard" ENCODING=UTF8 TEMPLATE=template0 OWNER="example-user";
+# leave psql by pressing CTRL+D
+
+# import the dump
+sudo -u postgres PGOPTIONS='-c role=example-user' psql -f dump-file.sql -d botgard
+
 ```
 
 ## Documentation
