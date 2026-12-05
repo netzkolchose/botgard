@@ -21,6 +21,8 @@
     - CSV/Excel: define column names and contents via template, render to CSV or XLS 
     - HTML: use html/css to style the labels, render to PDF. Supports multi-page labels
   - in table mass actions: join multiple labels in ZIP file or multi-page PDF
+- autocomplete
+  - in table headers only autocomplete to values that are actually referenced in the table (not all values that exist)
 - gis / geo locations
   - departments and territories can store gis polygons of their boundaries
   - outplantings can store gis location

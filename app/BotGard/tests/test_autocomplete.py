@@ -58,8 +58,10 @@ class TestAutocomplete(TestBase):
             Individual.objects.create(
                 accession_number=f"{i:04}",
                 species=cls.species[i % len(cls.species)],
+                ipen_country="NO",
+                ipen_transfer_restricted="0",
                 ipen_garden_code=cls.garden,
-                ipen_accession_number=f"{i}:04",
+                ipen_accession_number=f"{i}:{i//4}",
                 seed_available=True,
                 seed_in_stock=False,
             )
@@ -93,7 +95,7 @@ class TestAutocomplete(TestBase):
         self.assertEqual(200, response.status_code)
         return json.loads(response.content.decode())
 
-    def test_autocomplete_direct(self):
+    def test_autocomplete_direct_individual(self):
         """
         Autocomplete for model field
         """
@@ -129,7 +131,7 @@ class TestAutocomplete(TestBase):
             })
         )
 
-    def test_autocomplete_limit(self):
+    def test_autocomplete_limit_individual_specimen(self):
         """
         autocomplete for individuals iff they are referenced by HerbariumSpecimen.individual
         :return:
@@ -154,7 +156,101 @@ class TestAutocomplete(TestBase):
             response,
         )
 
-    def test_autocomplete_limit_2(self):
+    def test_autocomplete_limit_individual_outplanting(self):
+        """
+        autocomplete for individual fields iff in Outplanting.individual
+        """
+        self.login("User1")
+
+        response = self.request_autocomplete({
+            "id": "individuals-individual-ipen_generated",
+            "term": "2",
+        })
+        #print(json.dumps(response, indent=4))
+        self.assertEqual(
+            {
+                "state": "many",
+                "items": [
+                    "NO-0-GARD1-10:2",
+                    "NO-0-GARD1-11:2",
+                    "NO-0-GARD1-12:3",
+                    "NO-0-GARD1-20:5",
+                    "NO-0-GARD1-21:5",
+                    "NO-0-GARD1-22:5",
+                    "NO-0-GARD1-23:5",
+                    "NO-0-GARD1-24:6",
+                    "NO-0-GARD1-25:6",
+                    "NO-0-GARD1-26:6",
+                ]
+            },
+            response,
+        )
+        response = self.request_autocomplete({
+            "id": "individuals-individual-ipen_generated",
+            "term": "2",
+            "limit": "individuals-outplanting-individual_id",
+        })
+        #print(json.dumps(response, indent=4))
+        self.assertEqual(
+            {
+                "state": "many",
+                "items": [
+                    "NO-0-GARD1-2:0",
+                    "NO-0-GARD1-8:2",
+                    "NO-0-GARD1-9:2",
+                ]
+            },
+            response,
+        )
+
+    def test_autocomplete_limit_individual_family_outplanting(self):
+        """
+        autocomplete for individual.species.family fields iff in Outplanting.individual
+        """
+        self.login("User1")
+
+        response = self.request_autocomplete({
+            "id": "species-family-family",
+            "term": "a",
+        })
+        #print(json.dumps(response, indent=4))
+        self.assertEqual(
+            {
+                "state": "many",
+                "items": [
+                    "Family-Unused",
+                    "Family0",
+                    "Family1",
+                    "Family10",
+                    "Family2",
+                    "Family3",
+                    "Family4",
+                    "Family5",
+                    "Family6",
+                    "Family7",
+                ]
+            },
+            response,
+        )
+        response = self.request_autocomplete({
+            "id": "species-family-family",
+            "term": "a",
+            "limit": "individuals-outplanting-individual__species__family_id"
+        })
+        #print(json.dumps(response, indent=4))
+        self.assertEqual(
+            {
+                "state": "many",
+                "items": [
+                    "Family0",
+                    "Family1",
+                ]
+            },
+            response,
+        )
+
+
+    def test_autocomplete_limit_family_individual(self):
         """
         autocomplete for Family.genus iff in Individual.species.family
         """

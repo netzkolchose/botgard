@@ -49,6 +49,7 @@ class TestCreationFields(TestBase):
         from tools.data_migration import calc_all
         User.objects.all().delete()
         create_test_fixtures()
+        print()
         calc_all()
 
         for Model in (
