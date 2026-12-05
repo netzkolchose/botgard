@@ -1,4 +1,4 @@
-# BotGard 3.0
+# BotGard 3.1
 
 [![tests-ubuntu](https://github.com/netzkolchose/botgard/actions/workflows/unittests.yml/badge.svg)](https://github.com/netzkolchose/botgard/actions/workflows/unittests.yml)
 
@@ -29,7 +29,7 @@ To run the System in production mode you'll need:
 The following **environment variables** will be used by
 [app/BotGard/settings.py](app/BotGard/settings.py) if present.
 
-You can also define an `.env` or `ini' file to store these value 
+You can also define an `.env` or `ini` file to store these value 
 (See python-decouple [documentation](https://github.com/HBNetwork/python-decouple?tab=readme-ov-file#where-is-the-settings-data-stored))
 
 You can copy the [app/.env-example](app/.env-example) file to `app/.env` and adjust it to your needs. 
