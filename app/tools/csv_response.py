@@ -52,7 +52,7 @@ def xlsx_response(
             max_widths[x] = max(max_widths[x], len(str(val)))
 
     for x, w in enumerate(max_widths):
-        sheet.col(x).width = 256 * w
+        sheet.col(x).width = 256 * max(min_col_width, min(255, w))
 
     buffer = io.BytesIO()
     book.save(buffer)
