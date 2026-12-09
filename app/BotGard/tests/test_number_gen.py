@@ -333,3 +333,30 @@ class TestNumberGenerator(TestCase):
         self.create_individual("ABC")
 
         self.assertEqual(f"{year}-0004", numbers.get_new_accession_number())
+
+    def test_number_gen_year_id_something_between(self):
+        KeyValue.objects.create(
+            type="j",
+            key="accession_generation",
+            value_json={
+                "method": "year_id",
+                "min": 1,
+            },
+        )
+        year = datetime.date.today().year
+
+        self.assertEqual(f"{year}-1", numbers.get_new_accession_number())
+
+        self.create_individual(f"{year}-1")
+        self.create_individual(f"{year}-A-2")
+        self.assertEqual(f"{year}-3", numbers.get_new_accession_number())
+        self.create_individual(f"{year}-G-3")
+        self.assertEqual(f"{year}-4", numbers.get_new_accession_number())
+        self.create_individual(f"{year}-A-4")
+        self.assertEqual(f"{year}-5", numbers.get_new_accession_number())
+        self.create_individual(f"{year}-A-10")
+        self.assertEqual(f"{year}-11", numbers.get_new_accession_number())
+        self.create_individual(f"{year}-A/B-C-11")
+        self.assertEqual(f"{year}-12", numbers.get_new_accession_number())
+        self.create_individual(f"{year}-A-5")
+        self.assertEqual(f"{year}-12", numbers.get_new_accession_number())

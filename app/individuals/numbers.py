@@ -209,14 +209,23 @@ def _get_new_number(
 
         if not is_empty:
             for Model in model_classes:
-                qset = Model.objects.filter(**{f"{fieldname}__regex": f"^{year}-\\d+$"}).order_by(f"-{fieldname}")
+                qset = Model.objects.filter(
+                    # catch all "year-(anything-)-number"
+                    **{f"{fieldname}__regex": f"^{year}-(?:.+?-)?\\d+$"}
+                ).order_by(f"-{fieldname}")
                 if qset.exists():
-                    value = qset.values_list(fieldname, flat=True).first()
                     try:
-                        value = int(value.split("-")[1].lstrip("0") or 0)
-                        max_num = max(max_num, value + 1)
+                        values = list(qset.values_list(fieldname, flat=True))
+                        values = [int(v.split("-")[-1].lstrip("0") or 0) for v in values]
+                        values.sort()
+                        max_num = max(max_num, values[-1] + 1)
                     except ValueError:
-                        pass
+                        value = qset.values_list(fieldname, flat=True).first()
+                        try:
+                            value = int(value.split("-")[-1].lstrip("0") or 0)
+                            max_num = max(max_num, value + 1)
+                        except ValueError:
+                            pass
 
         if pad := method.get("zero_pad"):
             return f"{year}-{max_num:0{pad}}"
