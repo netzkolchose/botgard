@@ -294,16 +294,12 @@ class TestNumberGenerator(TestCase):
         self.assertEqual(f"{year}-5", numbers.get_new_accession_number())
         self.assertEqual(f"{year}-6", numbers.get_new_order_number())
 
-        # check that natural sorting is used
+        # check that sorting-by-int is used
+        # (otherwise we would get 1, 10, 2, 3, ...)
         self.create_individual(f"{year}-10")
 
-        if settings.IS_POSTGRES:
-            self.assertEqual(f"{year}-11", numbers.get_new_accession_number())
-            self.assertEqual(f"{year}-11", numbers.get_new_order_number())
-        else:
-            # without natural sort we have 1, 10, 2, 3, 4
-            self.assertEqual(f"{year}-5", numbers.get_new_accession_number())
-            self.assertEqual(f"{year}-6", numbers.get_new_order_number())
+        self.assertEqual(f"{year}-11", numbers.get_new_accession_number())
+        self.assertEqual(f"{year}-11", numbers.get_new_order_number())
 
     def test_number_gen_year_id_zero_pad(self):
         KeyValue.objects.create(
@@ -345,6 +341,9 @@ class TestNumberGenerator(TestCase):
         )
         year = datetime.date.today().year
 
+        self.create_individual(f"{year-1}-23")
+        self.create_individual(f"{year+1}-23")
+        self.create_individual(f"{year}1-23")
         self.assertEqual(f"{year}-1", numbers.get_new_accession_number())
 
         self.create_individual(f"{year}-1")
