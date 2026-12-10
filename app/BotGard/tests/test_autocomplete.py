@@ -69,6 +69,7 @@ class TestAutocomplete(TestBase):
             Outplanting.objects.create(
                 individual=cls.individuals[i],
                 department=cls.department,
+                date=f"2000-01-{i+1:02}",
             )
             for i in range(10)
         ]
@@ -129,10 +130,49 @@ class TestAutocomplete(TestBase):
             })
         )
 
+    def test_autocomplete_date(self):
+        response = self.request_autocomplete({
+            "id": "individuals-outplanting-date",
+            "term": "0",
+        })
+        #print(json.dumps(response, indent=4))
+        self.assertEqual(
+            {
+                "state": "many",
+                "items": [
+                    "2000-01-01",
+                    "2000-01-02",
+                    "2000-01-03",
+                    "2000-01-04",
+                    "2000-01-05",
+                    "2000-01-06",
+                    "2000-01-07",
+                    "2000-01-08",
+                    "2000-01-09",
+                    "2000-01-10",
+                ]
+            },
+            response,
+        )
+        response = self.request_autocomplete({
+            "id": "individuals-outplanting-date",
+            "term": "4",
+        })
+        #print(json.dumps(response, indent=4))
+        self.assertEqual(
+            {
+                "state": "one",
+                "fk": Outplanting.objects.get(date="2000-01-04").pk,
+                "items": [
+                    "2000-01-04",
+                ]
+            },
+            response,
+        )
+
     def test_autocomplete_limit_individual_specimen(self):
         """
         autocomplete for individuals iff they are referenced by HerbariumSpecimen.individual
-        :return:
         """
         response = self.request_autocomplete({
             "id": "individuals-individual-id_name_generated",
