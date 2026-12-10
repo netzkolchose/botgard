@@ -1,5 +1,13 @@
 # History & Changes
 
+## v3.1.1 (2026/12)
+
+- track outplanting audits on individual when editing single outplanting
+- fix autocomplete in table headers for date fields
+- outplantings table
+  - fix autocomplete for family/genus
+  - add create-label column 
+
 ## v3.1.0 (2026/12)
 
 - custom properties
