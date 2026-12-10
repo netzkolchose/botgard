@@ -548,6 +548,7 @@ class OutplantingAdmin(ConfigurableTable):
         'territory_decorator', 'department_decorator',
         'seeded_date', 'date', 'plant_died',
         'individual_link_decorator', 'family_single', 'genus_single',
+        'label_decorator',
     )
     list_filter = (
         ('department__code', ForeignKeyFilter),
