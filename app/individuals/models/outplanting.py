@@ -88,6 +88,12 @@ class Outplanting(BotGardBaseModel(unique_name="outplanting")):
     individual_link_decorator.admin_order_field = "individual__ipen_generated"
 
     @configurable
+    def species_decorator(self):
+        return self.individual.species.full_name_generated
+    species_decorator.short_description = _('species')
+    species_decorator.admin_order_field = "individual__species__full_name_generated"
+
+    @configurable
     def family_single(self):
         return self.individual.species.family.family
     family_single.short_description = _('family')

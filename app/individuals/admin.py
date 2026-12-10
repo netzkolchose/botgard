@@ -553,6 +553,7 @@ class OutplantingAdmin(ConfigurableTable):
         ('department__code', ForeignKeyFilter),
         ('department__territory__code', ForeignKeyFilter),
         ('individual__ipen_generated', ForeignKeyFilter),
+        ('individual__species__full_name_generated', ForeignKeyFilter),
         ('individual__species__family__family', ForeignKeyFilter),
         ('individual__species__family__genus', ForeignKeyFilter),
         ("created_by__username", ForeignKeyFilter),
