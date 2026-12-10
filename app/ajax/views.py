@@ -27,11 +27,13 @@ def model_fieldvalues_json(request):
     def _order_qset(qset, order_field):
         """On PostgreSQL use "C" collation instead of default unicode collation for ordering"""
         try:
-            orderer = Func(order_field, template='(%(expressions)s) COLLATE "C"')
-            ordset = qset.order_by(orderer)
-            # force eval
-            dummy = ordset[0]
-            return ordset
+            # open new transaction, in case the ordering fails, which invalidates the whole transaction
+            with transaction.atomic():
+                orderer = Func(order_field, template='(%(expressions)s) COLLATE "C"')
+                ordset = qset.order_by(orderer)
+                # force eval
+                dummy = ordset[0]
+                return ordset
         except (OperationalError, ProgrammingError):
             return qset.order_by(order_field)
 
@@ -62,7 +64,7 @@ def model_fieldvalues_json(request):
                 # force eval
                 dummy = entries[0]
                 return entries
-        except (FieldError, InternalError):
+        except (FieldError, InternalError) as e:
             return None
 
     def _get_filters(fieldname, terms, filter_mode):

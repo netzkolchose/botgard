@@ -1,0 +1,14 @@
+{% extends "admin/object_history.html" %}
+{% load i18n %}
+
+{% block content %}
+    {{ block.super }}
+
+    {% with table=object.outplanting_audit_table %}
+        {% if table %}
+            <h2>{% trans 'Outplanting audit' %}</h2>
+            {% include 'individuals/outplanting_audit_incl.html' %}
+        {% endif %}
+    {% endwith %}
+
+{% endblock %}

@@ -18,6 +18,7 @@ from django.contrib.admin.utils import label_for_field
 from django.contrib.auth import get_user_model
 
 from tools.fieldsets import remove_from_fieldsets, iterate_fields_from_fieldset
+from tools.relations import get_model_field
 from .forms import TableSettingsForm
 from .models import TableSettings
 from .changelist import ConfigurableChangeList
@@ -584,7 +585,6 @@ class ConfigurableTable(admin.ModelAdmin, Configurable):
                     which causes trouble.
         :return: a html string, or None if field is not filterable
         """
-
         accepted_fields = (models.CharField, models.TextField,
                            models.ForeignKey,
                            models.IntegerField, models.BigIntegerField, models.DecimalField,
@@ -646,23 +646,8 @@ class ConfigurableTable(admin.ModelAdmin, Configurable):
 
             # try foreign field
             if not field:
-                tup = used_field_name.split("__")
-                # print("tup", tup)
-                if len(tup) == 2:  #TODO-3: tup can have len 3 wat now? look below
-                    model_name, foreign_field_name = tup
-
-                    try:
-                        field = self.model._meta.get_field(model_name)
-                    except django.core.exceptions.FieldDoesNotExist:
-                        field = None
-                    if field and hasattr(field, "related_model") and field.related_model:
-                        try:
-                            # TODO-3: rel is deprecated, field.related_model._meta instead, look below to next todo
-                            meta = field.related_model._meta
-                            field = meta.get_field(foreign_field_name)
-                        except django.core.exceptions.FieldDoesNotExist:
-                            # that would only be a link to foreign decorator!?
-                            field = None
+                if len(used_field_name.split("__")) >= 2:
+                    field = get_model_field(self.model, used_field_name)
 
             if field and not isinstance(field, accepted_fields):
                 return None

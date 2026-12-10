@@ -23,6 +23,8 @@ class Outplanting(BotGardBaseModel(unique_name="outplanting")):
         verbose_name = _("Outplanting")
         verbose_name_plural = _("Outplantings")
 
+    _id_field = "full_name_generated"
+
     individual = models.ForeignKey(Individual, verbose_name=_("individual"), on_delete=models.CASCADE)
     department = models.ForeignKey('individuals.Department', verbose_name=_("department"),
                                    null=True, on_delete=models.SET_DEFAULT, default=None)
@@ -42,16 +44,26 @@ class Outplanting(BotGardBaseModel(unique_name="outplanting")):
         null=True, blank=True,
     )
 
+    full_name_generated = models.CharField(
+        verbose_name=_("name"),
+        max_length=64,
+        default="",
+        editable=False,
+    )
+
     def __str__(self):
+        return self.full_name_generated or self._calc_full_name()
+
+    def _calc_full_name(self) -> str:
         if self.department is None:
-            name = _("Outplanting") + f" {self.pk}"
+            name = f"{self.pk}"
         else:
             name = self.department.full_code
 
-        if self.date is None:
-            return 'xx %s' % name
-        else:
-            return '%d-%d-%d %s' % (self.date.year, self.date.month, self.date.day, name)
+        if date := (self.date or self.seeded_date):
+            name = f"{name} {date}"
+
+        return f"{name} {self.individual.id_name_generated}"[:64]
 
     def get_label_filename(self) -> str:
         return self.individual.get_label_filename()
@@ -88,6 +100,12 @@ class Outplanting(BotGardBaseModel(unique_name="outplanting")):
     individual_link_decorator.admin_order_field = "individual__ipen_generated"
 
     @configurable
+    def species_decorator(self):
+        return self.individual.species.full_name_generated
+    species_decorator.short_description = _('species')
+    species_decorator.admin_order_field = "individual__species__full_name_generated"
+
+    @configurable
     def family_single(self):
         return self.individual.species.family.family
     family_single.short_description = _('family')
@@ -120,6 +138,22 @@ class Outplanting(BotGardBaseModel(unique_name="outplanting")):
         )
     map_decorator.short_description = _("Map")
     map_decorator.exclude_csv = True
+
+    @configurable
+    def label_decorator(self):
+        from labels import label_link_decorator
+        return label_link_decorator(
+            "outplanting", self.pk, self.full_name_generated
+        )
+    label_decorator.short_description = _("label")
+    label_decorator.exclude_csv = True
+
+    def outplanting_audit_table(self, with_html: bool = True):
+        return self.individual.outplanting_audit_table(with_html=with_html, outplanting_pk=self.pk)
+
+    def save(self, *args, **kwargs):
+        self.full_name_generated = self._calc_full_name()
+        super().save(*args, **kwargs)
 
 
 class OutplantingForm(AutoCompleteForm(Outplanting)):

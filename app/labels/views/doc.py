@@ -49,10 +49,8 @@ def get_template_doc_context(request) -> dict:
         raise ValueError(f"Invalid label type '{label_type}'")
     id_field_name = getattr(model_class, "_id_field", None) or "pk"
 
-    try:
-        instance = model_class.objects.get(**{id_field_name: instance_id})
-    except (model_class.DoesNotExist, ValueError):
-        instance = None
+    instance = model_class.objects.filter(**{id_field_name: instance_id}).first()
+    if not instance:
         instance_id = ""
 
     return {

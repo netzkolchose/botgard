@@ -135,7 +135,6 @@ class IndividualAdminMixin:
         if old_outplantings_data is not None:
             form.instance.store_outplantings_audit(old_outplantings_data)
 
-
     def get_fieldsets(self, request, obj=None):
         """
         Override to
@@ -151,7 +150,7 @@ class IndividualAdminMixin:
 
 class IndividualAdmin(IndividualAdminMixin, ConfigurableTable):
     change_form_template = "individuals/change_form_individual.html"
-    object_history_template = "individuals/object_history.html"
+    object_history_template = "individuals/individual_object_history.html"
     form = IndividualForm
     save_on_top = True
     list_display = (
@@ -543,16 +542,19 @@ class IndividualFromEntryAdmin(IndividualAdmin):
 
 class OutplantingAdmin(ConfigurableTable):
     form = OutplantingForm
+    object_history_template = "individuals/outplanting_object_history.html"
     list_display = (
         'change_link_decorator',
         'territory_decorator', 'department_decorator',
         'seeded_date', 'date', 'plant_died',
         'individual_link_decorator', 'family_single', 'genus_single',
+        'label_decorator',
     )
     list_filter = (
         ('department__code', ForeignKeyFilter),
         ('department__territory__code', ForeignKeyFilter),
         ('individual__ipen_generated', ForeignKeyFilter),
+        ('individual__species__full_name_generated', ForeignKeyFilter),
         ('individual__species__family__family', ForeignKeyFilter),
         ('individual__species__family__genus', ForeignKeyFilter),
         ("created_by__username", ForeignKeyFilter),
@@ -573,6 +575,24 @@ class OutplantingAdmin(ConfigurableTable):
         actions = super().get_actions(request)
         add_label_mass_actions(request, actions, "outplanting")
         return actions
+
+    def save_model(self, request, obj, form, change):
+        """
+        Store outplantings_audit in Individual
+        """
+        old_outplantings_data = None
+        old_individual_pk = None
+
+        if obj.individual:
+            old_individual_pk = obj.individual.pk
+            old_outplantings_data = obj.individual.get_outplantings_data()
+
+        super().save_model(request, obj, form, change)
+
+        if old_outplantings_data is not None:
+            if old_individual_pk == obj.individual.pk:
+                obj.individual.store_outplantings_audit(old_outplantings_data)
+
 
 
 admin.site.register(Outplanting, OutplantingAdmin)

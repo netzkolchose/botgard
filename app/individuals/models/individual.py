@@ -544,7 +544,7 @@ class Individual(IndividualBase(unique_name="individual")):
         # store audit without calling Individual.save
         Individual.objects.filter(pk=self.pk).update(outplanting_audit=self.outplanting_audit)
 
-    def outplanting_audit_table(self, with_html: bool = True) -> list[dict]:
+    def outplanting_audit_table(self, with_html: bool = True, outplanting_pk: Optional[int] = None) -> list[dict]:
         from django.utils.translation import gettext as _
         rows = []
         if not self.outplanting_audit:
@@ -556,7 +556,11 @@ class Individual(IndividualBase(unique_name="individual")):
             if not outplantings:
                 outplantings = [{}]
             new_prev_rows = {}
-            for i, outpl in enumerate(outplantings):
+            i = -1
+            for outpl in outplantings:
+                if outplanting_pk and outpl.get("pk") != outplanting_pk:
+                    continue
+                i += 1
                 location = outpl.get("location")
                 if location:
                     try:

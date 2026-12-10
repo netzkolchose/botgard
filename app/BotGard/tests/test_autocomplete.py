@@ -1,13 +1,11 @@
 import json
-from multiprocessing.connection import families
-
-from django.contrib.admindocs.views import simplify_regex
 
 from herbaria.models.specimen import HERBARIUM_SPECIMEN_TYPES
 from .base import *
 
 
 class TestAutocomplete(TestBase):
+    maxDiff = None
 
     @classmethod
     def setUpTestData(cls):
@@ -49,7 +47,7 @@ class TestAutocomplete(TestBase):
         ]
         cls.species = [
             Species.objects.create(
-                family=cls.families[i % len(families)],
+                family=cls.families[(i // 7) % len(cls.families)],
                 species=f"{species_names[i % len(species_names)]}{i}",
             )
             for i in range(50)
@@ -65,12 +63,13 @@ class TestAutocomplete(TestBase):
                 seed_available=True,
                 seed_in_stock=False,
             )
-            for i in range(len(cls.species))
+            for i in range(30)
         ]
         cls.outplantings = [
             Outplanting.objects.create(
                 individual=cls.individuals[i],
                 department=cls.department,
+                date=f"2000-01-{i+1:02}",
             )
             for i in range(10)
         ]
@@ -109,15 +108,15 @@ class TestAutocomplete(TestBase):
                 "state": "many",
                 "items": [
                     "0000 (Genus0 chinensis0)",
-                    "0001 (Genus1 distichum1)",
+                    "0001 (Genus0 distichum1)",
                     "0006 (Genus0 chinensis6)",
                     "0007 (Genus1 distichum7)",
-                    "0012 (Genus0 chinensis12)",
+                    "0012 (Genus1 chinensis12)",
                     "0013 (Genus1 distichum13)",
-                    "0018 (Genus0 chinensis18)",
-                    "0019 (Genus1 distichum19)",
-                    "0024 (Genus0 chinensis24)",
-                    "0025 (Genus1 distichum25)"
+                    "0018 (Genus2 chinensis18)",
+                    "0019 (Genus2 distichum19)",
+                    "0024 (Genus3 chinensis24)",
+                    "0025 (Genus3 distichum25)"
                 ]
             },
             response,
@@ -131,10 +130,49 @@ class TestAutocomplete(TestBase):
             })
         )
 
+    def test_autocomplete_date(self):
+        response = self.request_autocomplete({
+            "id": "individuals-outplanting-date",
+            "term": "0",
+        })
+        #print(json.dumps(response, indent=4))
+        self.assertEqual(
+            {
+                "state": "many",
+                "items": [
+                    "2000-01-01",
+                    "2000-01-02",
+                    "2000-01-03",
+                    "2000-01-04",
+                    "2000-01-05",
+                    "2000-01-06",
+                    "2000-01-07",
+                    "2000-01-08",
+                    "2000-01-09",
+                    "2000-01-10",
+                ]
+            },
+            response,
+        )
+        response = self.request_autocomplete({
+            "id": "individuals-outplanting-date",
+            "term": "4",
+        })
+        #print(json.dumps(response, indent=4))
+        self.assertEqual(
+            {
+                "state": "one",
+                "fk": Outplanting.objects.get(date="2000-01-04").pk,
+                "items": [
+                    "2000-01-04",
+                ]
+            },
+            response,
+        )
+
     def test_autocomplete_limit_individual_specimen(self):
         """
         autocomplete for individuals iff they are referenced by HerbariumSpecimen.individual
-        :return:
         """
         response = self.request_autocomplete({
             "id": "individuals-individual-id_name_generated",
@@ -148,9 +186,9 @@ class TestAutocomplete(TestBase):
                 "items": [
                     "0000 (Genus0 chinensis0)",
                     "0006 (Genus0 chinensis6)",
-                    "0012 (Genus0 chinensis12)",
-                    "0018 (Genus0 chinensis18)",
-                    "0024 (Genus0 chinensis24)",
+                    "0012 (Genus1 chinensis12)",
+                    "0018 (Genus2 chinensis18)",
+                    "0024 (Genus3 chinensis24)"
                 ]
             },
             response,
@@ -249,7 +287,6 @@ class TestAutocomplete(TestBase):
             response,
         )
 
-
     def test_autocomplete_limit_family_individual(self):
         """
         autocomplete for Family.genus iff in Individual.species.family
@@ -292,6 +329,9 @@ class TestAutocomplete(TestBase):
                 "items": [
                     "Genus0",
                     "Genus1",
+                    "Genus2",
+                    "Genus3",
+                    "Genus4",
                 ]
             },
             response,
@@ -314,7 +354,7 @@ class TestAutocomplete(TestBase):
         autocompletes = cl.get_header_autocomplete_settings()
         # check for expected limits
         for key, value in expected_autocompletes.items():
-            if value.get("limit") and not value["limit"].endswith("__pk"):
+            if value.get("limit") and not value["limit"].endswith("__pk") and not value["limit"].endswith("_id"):
                 value = copy.deepcopy(value)
                 value["limit"] = f"{value['limit']}_id"
             self.assertEqual(value, autocompletes.get(key), f"For field '{key}', got:\n{msg}")
@@ -390,47 +430,86 @@ class TestAutocomplete(TestBase):
             {
                 "created_by": {
                     "id": "auth-user-username",
-                    "limit": "individuals-individual-created_by"
+                    "limit": "individuals-individual-created_by_id"
                 },
                 "modified_by": {
                     "id": "auth-user-username",
-                    "limit": "individuals-individual-modified_by"
+                    "limit": "individuals-individual-modified_by_id"
                 },
                 "user": {
                     "id": "auth-user-username",
-                    "limit": "individuals-individual-user"
+                    "limit": "individuals-individual-user_id"
                 },
                 "source": {
                     "id": "botman-botanicgarden-full_name_generated",
-                    "limit": "individuals-individual-source"
+                    "limit": "individuals-individual-source_id"
                 },
                 "family_single": {
-                    "id": "individuals-individual-species__family__family",
-                    "limit": "individuals-individual-species__family"
+                    "id": "species-family-family",
+                    "limit": "individuals-individual-species__family_id"
                 },
                 "species_link_decorator": {
                     "id": "species-species-full_name_generated",
-                    "limit": "individuals-individual-species"
+                    "limit": "individuals-individual-species_id"
                 },
                 "etikett_detail_decorator": {
                     "id": "species-species-area_of_distribution_background",
-                    "limit": "individuals-individual-species"
+                    "limit": "individuals-individual-species_id"
                 },
                 "genus_single": {
-                    "id": "individuals-individual-species__family__genus",
-                    "limit": "individuals-individual-species__family"
+                    "id": "species-family-genus",
+                    "limit": "individuals-individual-species__family_id"
                 },
                 "etikett_text_decorator": {
                     "id": "species-species-area_of_distribution_etikettxt",
-                    "limit": "individuals-individual-species"
+                    "limit": "individuals-individual-species_id"
                 },
                 "literature": {
                     "id": "meta-literature-full_name_generated",
-                    "limit": "individuals-individual-literature"
+                    "limit": "individuals-individual-literature_id"
                 },
                 "projects_decorator": {
                     "id": "meta-project-full_name_generated",
                     "limit": "individuals-individual-projects__pk"
+                },
+            }
+        )
+
+    def test_autocomplete_limit_in_changelist_outplantings(self):
+        self.assert_changelist_autocomplete_limits(
+            "individuals", "outplanting",
+            {
+                "created_by": {
+                    "id": "auth-user-username",
+                    "limit": "individuals-outplanting-created_by_id"
+                },
+                "modified_by": {
+                    "id": "auth-user-username",
+                    "limit": "individuals-outplanting-modified_by_id"
+                },
+                "department_decorator": {
+                    "id": "individuals-department-code",
+                    "limit": "individuals-outplanting-department_id"
+                },
+                "family_single": {
+                    "id": "species-family-family",
+                    "limit": "individuals-outplanting-individual__species__family_id"
+                },
+                "genus_single": {
+                    "id": "species-family-genus",
+                    "limit": "individuals-outplanting-individual__species__family_id"
+                },
+                "individual_link_decorator": {
+                    "id": "individuals-individual-ipen_generated",
+                    "limit": "individuals-outplanting-individual_id"
+                },
+                "species_decorator": {
+                    "id": "species-species-full_name_generated",
+                    "limit": "individuals-outplanting-individual__species_id"
+                },
+                "territory_decorator": {
+                    "id": "individuals-territory-code",
+                    "limit": "individuals-outplanting-department__territory_id"
                 },
             }
         )
