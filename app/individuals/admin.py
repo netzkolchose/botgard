@@ -575,6 +575,24 @@ class OutplantingAdmin(ConfigurableTable):
         add_label_mass_actions(request, actions, "outplanting")
         return actions
 
+    def save_model(self, request, obj, form, change):
+        """
+        Store outplantings_audit in Individual
+        """
+        old_outplantings_data = None
+        old_individual_pk = None
+
+        if obj.individual:
+            old_individual_pk = obj.individual.pk
+            old_outplantings_data = obj.individual.get_outplantings_data()
+
+        super().save_model(request, obj, form, change)
+
+        if old_outplantings_data is not None:
+            if old_individual_pk == obj.individual.pk:
+                obj.individual.store_outplantings_audit(old_outplantings_data)
+
+
 
 admin.site.register(Outplanting, OutplantingAdmin)
 

@@ -408,3 +408,102 @@ class TestAudit(TestBase):
             ],
             indi.outplanting_audit,
         )
+
+        # change through Outplanting changeform
+        cf = self.get_changeform("individuals", "outplanting", pk=indi.outplanting_set.order_by("pk")[1].pk)
+        cf.save({
+            "inventory_date": "2024-05-06"
+        })
+
+        indi.refresh_from_db()
+        self.assertEqual(
+            [
+                {
+                    'date': today,
+                    'user': "-",
+                    'user_pk': None,
+                    'outplantings': [
+                        {
+                            'pk': indi.outplanting_set.order_by("pk")[0].pk,
+                            'department': str(D1),
+                            'department_pk': D1.pk,
+                            'location': None, 'seeded_date': None, 'date': None,
+                            'inventory_date': None,
+                            'plant_died': None,
+                            'comment': None,
+                        }
+                    ],
+                },
+                {
+                    'date': today,
+                    'user': 'User1', 'user_pk': User.objects.get(username="User1").pk,
+                    'outplantings': [
+                        {
+                            'pk': indi.outplanting_set.order_by("pk")[0].pk,
+                            'date': None,
+                            'department': str(D1),
+                            'department_pk': D1.pk,
+                            'plant_died': None, 'seeded_date': None,
+                            'inventory_date': '2020-01-01',
+                            'location': [0., 0.],
+                            'comment': None,
+                        },
+                    ]
+                },
+                {
+                    'date': today,
+                    'user': 'User1',
+                    'user_pk': User.objects.get(username="User1").pk,
+                    'outplantings': [
+                        {
+                            'pk': indi.outplanting_set.order_by("pk")[0].pk,
+                            'date': None,
+                            'department': str(D1),
+                            'department_pk': D1.pk,
+                            'plant_died': None, 'seeded_date': None,
+                            'inventory_date': '2020-01-01',
+                            'location': [0., 0.],
+                            'comment': None,
+                        },
+                        {
+                            'pk': indi.outplanting_set.order_by("pk")[1].pk,
+                            'date': '2022-01-01',
+                            'location': None,
+                            'department': str(D2),
+                            'department_pk': D2.pk,
+                            'plant_died': None, 'seeded_date': None,
+                            'inventory_date': '2023-02-03',
+                            'comment': 'new plant layer',
+                        }
+                    ],
+                },
+                {
+                    'date': today,
+                    'user': 'User1',
+                    'user_pk': User.objects.get(username="User1").pk,
+                    'outplantings': [
+                        {
+                            'pk': indi.outplanting_set.order_by("pk")[0].pk,
+                            'date': None,
+                            'department': str(D1),
+                            'department_pk': D1.pk,
+                            'plant_died': None, 'seeded_date': None,
+                            'inventory_date': '2020-01-01',
+                            'location': [0., 0.],
+                            'comment': None,
+                        },
+                        {
+                            'pk': indi.outplanting_set.order_by("pk")[1].pk,
+                            'date': '2022-01-01',
+                            'location': None,
+                            'department': str(D2),
+                            'department_pk': D2.pk,
+                            'plant_died': None, 'seeded_date': None,
+                            'inventory_date': '2024-05-06',
+                            'comment': 'new plant layer',
+                        }
+                    ],
+                }
+            ],
+            indi.outplanting_audit,
+        )
