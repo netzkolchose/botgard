@@ -135,7 +135,6 @@ class IndividualAdminMixin:
         if old_outplantings_data is not None:
             form.instance.store_outplantings_audit(old_outplantings_data)
 
-
     def get_fieldsets(self, request, obj=None):
         """
         Override to
@@ -151,7 +150,7 @@ class IndividualAdminMixin:
 
 class IndividualAdmin(IndividualAdminMixin, ConfigurableTable):
     change_form_template = "individuals/change_form_individual.html"
-    object_history_template = "individuals/object_history.html"
+    object_history_template = "individuals/individual_object_history.html"
     form = IndividualForm
     save_on_top = True
     list_display = (
@@ -543,6 +542,7 @@ class IndividualFromEntryAdmin(IndividualAdmin):
 
 class OutplantingAdmin(ConfigurableTable):
     form = OutplantingForm
+    object_history_template = "individuals/outplanting_object_history.html"
     list_display = (
         'change_link_decorator',
         'territory_decorator', 'department_decorator',

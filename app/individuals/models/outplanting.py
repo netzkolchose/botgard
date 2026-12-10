@@ -139,6 +139,9 @@ class Outplanting(BotGardBaseModel(unique_name="outplanting")):
     map_decorator.short_description = _("Map")
     map_decorator.exclude_csv = True
 
+    def outplanting_audit_table(self, with_html: bool = True):
+        return self.individual.outplanting_audit_table(with_html=with_html, outplanting_pk=self.pk)
+
     def save(self, *args, **kwargs):
         self.full_name_generated = self._calc_full_name()
         super().save(*args, **kwargs)
