@@ -214,6 +214,8 @@ class LabelDefinition(models.Model):
             before = '{% load i18n %}'
             t = Template(before + line)
             value = t.render(Context(context)).strip()
+            if not header and value == "None":
+                value = ""
             row.append(value)
         return row
 
