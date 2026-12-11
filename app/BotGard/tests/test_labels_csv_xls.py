@@ -43,6 +43,32 @@ class TestLabelsCSV(TestBase):
             ],
         )
 
+    def test_csv_label_single_individual_none_values(self):
+        self.login("User1")
+
+        label_model = LabelDefinition.objects.create(
+            id_name="I23",
+            display_name="I23",
+            type="individual",
+            format="csv",
+            markup="""IPEN
+{{obj.ipen_generated}}
+DeutscherName
+{{obj.species.deutscher_name}}
+Datum
+{{obj.seed_collector_date}}
+"""
+        )
+
+        self.assert_table(
+            label_model,
+            "individual", Individual.objects.get(accession_number=1000),
+            [
+                ["IPEN", "DeutscherName", "Datum"],
+                ["AU-0-GARD1-1000", "", ""],
+            ],
+        )
+
     def test_csv_label_mass_action_garden(self):
         self.login("User1")
 
