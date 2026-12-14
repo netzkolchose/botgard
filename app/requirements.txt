@@ -1,5 +1,5 @@
 beautifulsoup4==4.13.2
-Django==5.2
+Django==5.2.20
 django-extensions==4.1
 django-modeltranslation==0.19.14
 django-picklefield==3.3
