@@ -1,5 +1,9 @@
 # History & Changes
 
+## v3.1.2 (2026/12)
+- a few package security upgrades (django, pillow, requests, ...)
+- drop python 3.10 support (newest pillow requires 3.11)
+
 ## v3.1.1 (2026/12)
 
 - track outplanting audits on individual when editing single outplanting
