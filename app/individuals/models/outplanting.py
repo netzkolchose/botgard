@@ -82,7 +82,7 @@ class Outplanting(BotGardBaseModel(unique_name="outplanting")):
 
     @configurable
     def department_decorator(self):
-        return "%s" % self.department if self.department else "-"
+        return "%s" % self.department.code if self.department else "-"
     department_decorator.short_description = _("department")
     department_decorator.admin_order_field = "department__code"
 
@@ -91,6 +91,12 @@ class Outplanting(BotGardBaseModel(unique_name="outplanting")):
         return "%s" % self.department.territory if self.department else "-"
     territory_decorator.short_description = _("territory")
     territory_decorator.admin_order_field = "department__territory__code"
+
+    @configurable
+    def department_full_decorator(self):
+        return self.department.full_code if self.department else "-"
+    department_full_decorator.short_description = _("territory + department")
+    department_full_decorator.admin_order_field = "department__full_code"
 
     @configurable
     def individual_link_decorator(self):

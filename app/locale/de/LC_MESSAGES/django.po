@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 12:07+0100\n"
+"POT-Creation-Date: 2026-12-18 18:47+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -33,13 +33,13 @@ msgstr "erstellt von"
 msgid "created at"
 msgstr "erstellt am"
 
-#: BotGard/basemodel.py:81 individuals/models/individual.py:572
-#: individuals/models/individual.py:590
+#: BotGard/basemodel.py:81 individuals/models/individual.py:573
+#: individuals/models/individual.py:591
 msgid "modified by"
 msgstr "geändert von"
 
-#: BotGard/basemodel.py:88 individuals/models/individual.py:571
-#: individuals/models/individual.py:590
+#: BotGard/basemodel.py:88 individuals/models/individual.py:572
+#: individuals/models/individual.py:591
 msgid "modified at"
 msgstr "geändert am"
 
@@ -87,8 +87,8 @@ msgstr "Übermitteln"
 #: BotGard/tests/data/label-individual-complex.html:5
 #: config_app/models/customprops.py:27
 #: demo-data/labels/individual-multipage-inner.html:5
-#: individuals/models/individual.py:258 individuals/models/individual.py:769
-#: individuals/models/outplanting.py:99
+#: individuals/models/individual.py:258 individuals/models/individual.py:770
+#: individuals/models/outplanting.py:123
 #: scratchpad/labels-hamburg/indi_html_compact.html:5
 #: scratchpad/labels-hamburg/indi_html_fullpage.html:5 species/models.py:59
 #: species/models.py:70 species/models.py:289
@@ -136,7 +136,7 @@ msgstr "Verbreitung"
 
 #: BotGard/tests/data/label-individual-complex.html:30
 #: demo-data/labels/individual-multipage-inner.html:30 entrybook/admin.py:70
-#: entrybook/models/entry.py:62 individuals/admin.py:224
+#: entrybook/models/entry.py:62 individuals/admin.py:223
 #: individuals/models/individual.py:59
 #: scratchpad/labels-hamburg/indi_html_compact.html:30
 #: scratchpad/labels-hamburg/indi_html_fullpage.html:30
@@ -282,6 +282,7 @@ msgstr "IPEN-Kürzel"
 #: botman/models/bgci_gardens.py:23 botman/models/garden.py:42
 #: config_app/models/customprops.py:79 entrybook/models/dispatch.py:107
 #: individuals/models/individual_base.py:95
+#: individuals/models/outplanting.py:48
 msgid "name"
 msgstr "Name"
 
@@ -459,9 +460,9 @@ msgid "garden number"
 msgstr "Gartennummer"
 
 #: botman/models/garden.py:52 entrybook/models/dispatch.py:93
-#: individuals/models/individual.py:585
+#: individuals/models/individual.py:586
 #: individuals/models/individual_base.py:160
-#: individuals/models/outplanting.py:41
+#: individuals/models/outplanting.py:43
 #: individuals/templates/individuals/species_audit_widget.html:10
 #: meta/models/project.py:65 plantimages/models.py:12 species/models.py:184
 msgid "comment"
@@ -490,8 +491,9 @@ msgstr ""
 "Jede Zeile der Adresse ist einzeln verfügbar, z.B. {{obj.botanicgarden."
 "address_lines.0}}, {{obj.botanicgarden.address_lines.1}}, usw."
 
-#: botman/models/garden.py:123 individuals/models/individual.py:778
-#: labels/__init__.py:81 labels/models.py:223
+#: botman/models/garden.py:123 individuals/models/individual.py:779
+#: individuals/models/outplanting.py:154 labels/__init__.py:81
+#: labels/models.py:225
 msgid "label"
 msgstr "Etikett"
 
@@ -502,7 +504,7 @@ msgstr "Etikett"
 #: herbaria/models/herbarium.py:54 herbaria/models/herbarium.py:56
 #: herbaria/models/specimen.py:137 herbaria/models/specimen.py:139
 #: individuals/models/individual.py:213 individuals/models/individual.py:215
-#: individuals/models/outplanting.py:67 individuals/models/outplanting.py:68
+#: individuals/models/outplanting.py:79 individuals/models/outplanting.py:80
 #: individuals/models/territory.py:124 individuals/models/territory.py:125
 #: individuals/models/territory.py:247 individuals/models/territory.py:248
 #: meta/models/literature.py:108 meta/models/literature.py:109
@@ -689,21 +691,22 @@ msgid "Text (long)"
 msgstr "Text (lang)"
 
 #: config_app/models/customprops.py:25 geo/templates/geo/garden_map.html:32
-#: geo/templates/geo/garden_map.html:73 individuals/models/outplanting.py:80
+#: geo/templates/geo/garden_map.html:73 individuals/models/outplanting.py:92
 #: individuals/models/territory.py:96 individuals/models/territory.py:217
 msgid "territory"
 msgstr "Revier"
 
 #: config_app/models/customprops.py:26 entrybook/models/entry.py:116
 #: entrybook/models/entry.py:163 geo/templates/geo/garden_map.html:48
-#: geo/templates/geo/garden_map.html:74 individuals/models/individual.py:579
-#: individuals/models/outplanting.py:27 individuals/models/outplanting.py:74
+#: geo/templates/geo/garden_map.html:74 individuals/models/individual.py:580
+#: individuals/models/outplanting.py:29 individuals/models/outplanting.py:86
 #: individuals/models/territory.py:212
 msgid "department"
 msgstr "Abteilung"
 
-#: config_app/models/customprops.py:28 species/apps.py:7 species/models.py:142
-#: species/models.py:143 species/models.py:154
+#: config_app/models/customprops.py:28 individuals/models/outplanting.py:111
+#: species/apps.py:7 species/models.py:142 species/models.py:143
+#: species/models.py:154
 msgid "species"
 msgid_plural "species"
 msgstr[0] "Art"
@@ -721,7 +724,7 @@ msgstr "Ausgang"
 #: config_app/models/customprops.py:31 entrybook/models/dispatch.py:63
 #: entrybook/models/dispatch.py:144 herbaria/models/specimen.py:81
 #: herbaria/models/specimen.py:161 individuals/models/individual.py:35
-#: individuals/models/outplanting.py:26 individuals/models/outplanting.py:87
+#: individuals/models/outplanting.py:28 individuals/models/outplanting.py:105
 #: tickets/models.py:141
 msgid "individual"
 msgstr "Individuum"
@@ -847,21 +850,21 @@ msgstr "Typ \"%s\" unbekannt"
 msgid "Invalid type in KeyValue \"%s\""
 msgstr "Unbekannter Typ in KeyValue \"%s\""
 
-#: config_tables/admin.py:456 config_tables/admin.py:488
+#: config_tables/admin.py:457 config_tables/admin.py:489
 #, python-format
 msgid "Configure table %(name)s"
 msgstr "%(name)s-Tabelle bearbeiten"
 
-#: config_tables/admin.py:704
+#: config_tables/admin.py:689
 #, python-format
 msgid "Remove filter for %s"
 msgstr "Filter für %s entfernen"
 
-#: config_tables/admin.py:764
+#: config_tables/admin.py:749
 msgid "yes"
 msgstr "Ja"
 
-#: config_tables/admin.py:765
+#: config_tables/admin.py:750
 msgid "no"
 msgstr "Nein"
 
@@ -987,21 +990,21 @@ msgstr "90 (Kulturpflanze/Samen wechselnder Herkünfte)"
 msgid "W (Wildsamen)"
 msgstr "W (Wildsamen)"
 
-#: entrybook/admin.py:79 individuals/admin.py:217
+#: entrybook/admin.py:79 individuals/admin.py:216
 msgid "habitat"
 msgstr "Herkunft"
 
-#: entrybook/admin.py:86 individuals/admin.py:227
+#: entrybook/admin.py:86 individuals/admin.py:226
 msgid "miscellaneous"
 msgstr "Verschiedenes"
 
-#: entrybook/admin.py:96 individuals/admin.py:234
-#: individuals/models/individual.py:757 species/models.py:330
+#: entrybook/admin.py:96 individuals/admin.py:233
+#: individuals/models/individual.py:758 species/models.py:330
 msgid "seeds"
 msgstr "Samen"
 
 #: entrybook/admin.py:99 individuals/models/outplanting.py:23
-#: individuals/models/outplanting.py:47 labels/models.py:30
+#: labels/models.py:30
 msgid "Outplanting"
 msgstr "Pflanzung"
 
@@ -1041,7 +1044,7 @@ msgstr "Biomasse"
 msgid "dispatches"
 msgstr "Ausgänge"
 
-#: entrybook/models/dispatch.py:40 individuals/numbers.py:281
+#: entrybook/models/dispatch.py:40 individuals/numbers.py:290
 msgid "dispatch number"
 msgstr "Ausgangsnummer"
 
@@ -1098,13 +1101,13 @@ msgstr "Gattung & Art"
 msgid "Created by"
 msgstr "Erstellt von"
 
-#: entrybook/models/entry.py:106 individuals/models/individual.py:581
-#: individuals/models/outplanting.py:36
+#: entrybook/models/entry.py:106 individuals/models/individual.py:582
+#: individuals/models/outplanting.py:38
 msgid "sowing date"
 msgstr "Aussaatdatum"
 
-#: entrybook/models/entry.py:111 individuals/models/individual.py:582
-#: individuals/models/outplanting.py:37
+#: entrybook/models/entry.py:111 individuals/models/individual.py:583
+#: individuals/models/outplanting.py:39
 msgid "bed out date"
 msgstr "Auspflanzdatum"
 
@@ -1307,7 +1310,7 @@ msgstr "{} Samen zu {} hinzugefügt"
 msgid "{} seeds removed from {}"
 msgstr "{} Samen aus {} entfernt"
 
-#: individuals/admin.py:375
+#: individuals/admin.py:376
 #, python-format
 msgid "View %s"
 msgstr "%s ansehen"
@@ -1330,7 +1333,8 @@ msgid "Determination audit"
 msgstr "Bestimmungsrevision"
 
 #: individuals/models/individual.py:97
-#: individuals/templates/individuals/object_history.html:8
+#: individuals/templates/individuals/individual_object_history.html:8
+#: individuals/templates/individuals/outplanting_object_history.html:9
 msgid "Outplanting audit"
 msgstr "Bestandshistorie"
 
@@ -1364,8 +1368,8 @@ msgstr "Herbarbeleg vorhanden"
 msgid "Individual"
 msgstr "Individuum"
 
-#: individuals/models/individual.py:252 individuals/models/individual.py:763
-#: individuals/models/outplanting.py:93 species/models.py:66
+#: individuals/models/individual.py:252 individuals/models/individual.py:764
+#: individuals/models/outplanting.py:117 species/models.py:66
 #: species/models.py:283
 msgid "family"
 msgstr "Familie"
@@ -1374,17 +1378,17 @@ msgstr "Familie"
 msgid "endangering"
 msgstr "Gefährdung"
 
-#: individuals/models/individual.py:286 individuals/models/individual.py:786
+#: individuals/models/individual.py:286 individuals/models/individual.py:787
 #: species/models.py:182
 msgid "nomenclature checked"
 msgstr "Nomenklatur geprüft"
 
-#: individuals/models/individual.py:292 individuals/models/individual.py:800
+#: individuals/models/individual.py:292 individuals/models/individual.py:801
 #: species/models.py:167
 msgid "label text"
 msgstr "Verbreitung"
 
-#: individuals/models/individual.py:298 individuals/models/individual.py:793
+#: individuals/models/individual.py:298 individuals/models/individual.py:794
 #: species/models.py:169
 msgid "detailed"
 msgstr "Verbreitung detail."
@@ -1398,73 +1402,73 @@ msgstr "Bild"
 msgid "locations"
 msgstr "Standorte"
 
-#: individuals/models/individual.py:381 individuals/models/outplanting.py:121
+#: individuals/models/individual.py:381 individuals/models/outplanting.py:145
 msgid "Map"
 msgstr "Karte"
 
-#: individuals/models/individual.py:580 individuals/models/outplanting.py:30
-#: individuals/models/outplanting.py:107 meta/models/literature.py:84
+#: individuals/models/individual.py:581 individuals/models/outplanting.py:32
+#: individuals/models/outplanting.py:131 meta/models/literature.py:84
 msgid "location"
 msgstr "Standort"
 
-#: individuals/models/individual.py:583 individuals/models/outplanting.py:38
+#: individuals/models/individual.py:584 individuals/models/outplanting.py:40
 msgid "inventory date"
 msgstr "Inventurdatum"
 
-#: individuals/models/individual.py:584 individuals/models/outplanting.py:39
+#: individuals/models/individual.py:585 individuals/models/outplanting.py:41
 msgid "plant died on"
 msgstr "Pflanze gestorben am"
 
-#: individuals/models/individual.py:628
+#: individuals/models/individual.py:629
 msgid "The selected garden does not have an IPEN code."
 msgstr "Der gewählte Garten hat keinen IPEN-Code"
 
-#: individuals/models/individual.py:644
+#: individuals/models/individual.py:645
 msgid "Order number must be assigned"
 msgstr "Bestellnummer muß angegeben werden"
 
-#: individuals/models/individual.py:650
+#: individuals/models/individual.py:651
 #, python-format
 msgid "Order number already exists, next free number is %s"
 msgstr "Die Bestellnummer ist bereits vergeben, die nächste freie Nummer is %s"
 
-#: individuals/models/individual.py:699
+#: individuals/models/individual.py:700
 msgid "included"
 msgstr "enthalten"
 
-#: individuals/models/individual.py:700
+#: individuals/models/individual.py:701
 msgid "not included"
 msgstr "nicht enthalten"
 
-#: individuals/models/individual.py:705
+#: individuals/models/individual.py:706
 msgid "is in latest catalog"
 msgstr "im Katalog enthalten"
 
-#: individuals/models/individual.py:718
+#: individuals/models/individual.py:719
 msgid "All"
 msgstr "Alle"
 
-#: individuals/models/individual.py:756 seedcatalog/models.py:55
+#: individuals/models/individual.py:757 seedcatalog/models.py:55
 msgid "seed"
 msgstr "Samen"
 
-#: individuals/models/individual.py:809
+#: individuals/models/individual.py:810
 msgid "Create new catalog."
 msgstr "Neuen Katalog erstellen"
 
-#: individuals/models/individual.py:819 individuals/models/individual.py:824
+#: individuals/models/individual.py:820 individuals/models/individual.py:825
 msgid "catalog"
 msgstr "Katalog"
 
-#: individuals/models/individual.py:819
+#: individuals/models/individual.py:820
 msgid "remove"
 msgstr "entfernen"
 
-#: individuals/models/individual.py:824
+#: individuals/models/individual.py:825
 msgid "add"
 msgstr "hinzufügen"
 
-#: individuals/models/individual.py:827
+#: individuals/models/individual.py:828
 msgid "add to current catalog"
 msgstr "Zu letztem Katalog hinzufügen"
 
@@ -1553,7 +1557,7 @@ msgstr "Geschlecht"
 msgid "seed available"
 msgstr "Samen vorhanden"
 
-#: individuals/models/individual_base.py:170 individuals/numbers.py:268
+#: individuals/models/individual_base.py:170 individuals/numbers.py:277
 msgid "order number"
 msgstr "Bestellnummer"
 
@@ -1588,6 +1592,10 @@ msgstr "Fundort - Ländername"
 #: individuals/models/outplanting.py:24
 msgid "Outplantings"
 msgstr "Pflanzungen"
+
+#: individuals/models/outplanting.py:98
+msgid "territory + department"
+msgstr "Reviername + Abteilung"
 
 #: individuals/models/territory.py:28
 msgid "# outplantings"
@@ -1721,13 +1729,13 @@ msgid ""
 "The method used for generating new dispatch numbers for plant dispatches"
 msgstr "Die Methode um neue Ausgangsnummern zu erzeugen"
 
-#: individuals/numbers.py:239 individuals/numbers.py:254
-#: individuals/numbers.py:268 individuals/numbers.py:281
+#: individuals/numbers.py:248 individuals/numbers.py:263
+#: individuals/numbers.py:277 individuals/numbers.py:290
 #, python-format
 msgid "Could not find a free %s"
 msgstr "Leider keine freie %s gefunden"
 
-#: individuals/numbers.py:239 individuals/numbers.py:254
+#: individuals/numbers.py:248 individuals/numbers.py:263
 msgid "accession number"
 msgstr "Akzessionsnummer"
 
@@ -1953,7 +1961,7 @@ msgstr ""
 msgid "preview"
 msgstr "Vorschau"
 
-#: labels/models.py:251
+#: labels/models.py:253
 msgid "label.pdf"
 msgstr "Etikett.pdf"
 
@@ -2014,7 +2022,7 @@ msgstr "Beispiel"
 msgid "Label template documentation"
 msgstr "Etikett Template Dokumentation"
 
-#: labels/views/doc.py:125
+#: labels/views/doc.py:123
 msgid "Full user name"
 msgstr "ganzer Benutzername"
 

@@ -554,6 +554,7 @@ class OutplantingAdmin(ConfigurableTable):
     )
     list_filter = (
         ('department__code', ForeignKeyFilter),
+        ('department__full_code', ForeignKeyFilter),
         ('department__territory__code', ForeignKeyFilter),
         ('individual__ipen_generated', ForeignKeyFilter),
         ('individual__species__full_name_generated', ForeignKeyFilter),
