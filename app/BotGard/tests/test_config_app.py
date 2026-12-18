@@ -100,6 +100,7 @@ f"{len(self.ipen_generated)}-Dobbstown-{self.ipen_generated}"
         for config_key, expected_visible in (
                 ("site_branding", {"value_en": True}),
                 ("accession_generation", {"value_json": True}),
+                ("hide_department_name", {"value_json": True}),
                 ("ipen_creation_individual", {"value_normal_text": True}),
                 ("geo_location", {"value_geo": True}),
         ):
@@ -116,3 +117,19 @@ f"{len(self.ipen_generated)}-Dobbstown-{self.ipen_generated}"
                     self.assertNotIn("hidden", class_str)
                 else:
                     self.assertIn("hidden", class_str)
+
+    def test_config_app_caching(self):
+        self.assertFalse(config_app.get_value_cached("hide_department_name"))
+
+        kv = KeyValue.objects.create(
+            key="hide_department_name",
+            value_json=True,
+            type="j",
+        )
+
+        self.assertTrue(config_app.get_value_cached("hide_department_name"))
+
+        kv.value_json = False
+        kv.save()
+
+        self.assertFalse(config_app.get_value_cached("hide_department_name"))

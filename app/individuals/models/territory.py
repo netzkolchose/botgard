@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import models, OperationalError
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy as __
@@ -12,6 +13,19 @@ from config_tables.admin import configurable, Configurable
 from geo.widgets import BotGardOpenLayersWidget
 import config_app
 from BotGard import BotGardBaseModel
+
+
+def _validate_hide_department_name(value):
+    if value not in (True, False):
+        raise ValidationError("Value must be true or false")
+
+config_app.register_key(
+    key="hide_department_name",
+    default=False,
+    description="When set to True, departments are displayed without their full names (code only)",
+    validator=_validate_hide_department_name,
+)
+
 
 
 def _to_percent_deco(x, n):
@@ -237,8 +251,9 @@ class Department(CalcOutplantingsMixin, BotGardBaseModel(unique_name="department
     @configurable
     def __str__(self):
         name = self.full_code
-        if self.name != self.full_code:
-            name = f"{name} ({self.name})"
+        if not config_app.get_value_cached("hide_department_name"):
+            if self.name != self.full_code:
+                name = f"{name} ({self.name})"
         return name
     __str__.admin_order_field = 'full_code'
 

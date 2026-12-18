@@ -2,6 +2,7 @@ import json
 
 
 _defaults = {}
+_value_cache = {}
 
 
 def register_key(
@@ -33,7 +34,13 @@ def register_key(
     _defaults[key] = (default, description, validator, translateable)
 
 
-def get_value(key):
+def get_value(key: str):
+    """
+    Return the configured value.
+    :param key: str, name of the config value
+    :return: Any
+    :raises KeyError if key does not exist
+    """
     from .models import KeyValue
     try:
         val = KeyValue.objects.get(key=key)
@@ -54,7 +61,7 @@ def get_value(key):
         return _defaults[key][0]
 
 
-def get_description(key):
+def get_description(key: str) -> str:
     return _defaults[key][1]
 
 
@@ -63,3 +70,16 @@ def get_validator(key):
         return _defaults[key][2]
     else:
         return lambda value: True
+
+
+def get_value_cached(key: str):
+    if (value := _value_cache.get(key)) is not None:
+        return value
+
+    value = get_value(key)
+    _value_cache[key] = value
+    return value
+
+
+def clear_cache():
+    _value_cache.clear()
