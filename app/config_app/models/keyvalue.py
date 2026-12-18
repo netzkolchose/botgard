@@ -70,3 +70,8 @@ class KeyValue(models.Model):
             raise ValueError(_('Invalid type in KeyValue "%s"') % self.type)
     value_decorator.short_description = _("value")
     value_decorator.admin_order_field = "value"
+
+    def save(self, *args, **kwargs):
+        from config_app import clear_cache
+        super().save(*args, **kwargs)
+        clear_cache()

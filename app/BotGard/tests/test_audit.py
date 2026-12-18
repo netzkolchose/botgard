@@ -13,8 +13,13 @@ class TestAudit(TestBase):
     def test_individual_species_audit(self):
         self.login("User1")
 
-        Individual.objects.filter(accession_number=1000).update(species_comment="It's definitely Species 1")
+        Individual.objects.filter(accession_number=1000).update(
+            species_comment="It's definitely Species 1",
+            # make sure that created_by is not used in species_audit.user
+            created_by=User.objects.get(username="User2"),
+        )
         indi = Individual.objects.get(accession_number=1000)
+
         cf = self.get_changeform("individuals", "individual", indi.pk)
         # make sure, the audit widget is not displayed
         self.assertIsNone(cf.soup.find("div", {"class": "species-audit-widget"}))
@@ -506,4 +511,317 @@ class TestAudit(TestBase):
                 }
             ],
             indi.outplanting_audit,
+        )
+
+    def test_individual_outplanting_audit_from_outplanting_form(self):
+        """
+        Check that individual generated fields and outplanting_audit is changed
+        when editing Outplanting changeform
+        """
+        self.login("User1")
+        user = User.objects.get(username="User1")
+
+        D1, D2, D3 = (
+            Department.objects.get(code=code)
+            for code in ("D1", "D2", "D3")
+        )
+        indi: Individual = Individual.objects.get(accession_number=1000)
+        indi.outplanting_set.all().delete()
+        indi.calc_outplantings()
+        self.assertFalse(indi.is_alive_generated)
+        self.assertIsNone(indi.outplanting_audit)
+
+        # add outplanting
+        cf = self.get_changeform("individuals", "outplanting")
+        cf.save({
+            "individual": indi.id_name_generated,
+            "department": str(D1.pk),
+            "date": "2020-01-01",
+            "comment": "Comment 1",
+        })
+
+        indi.refresh_from_db()
+        self.assertTrue(indi.is_alive_generated)
+        self.assertEqual("T1-D1", indi.departments_generated)
+
+        today = datetime.date.today().isoformat()
+        outpl = indi.outplanting_set.order_by("pk")[0]
+        self.assertEqualNice(
+            [
+                {
+                    'date': today,
+                    'user': user.username,
+                    'user_pk': user.pk,
+                    'outplantings': [
+                        {
+                            'pk': outpl.pk,
+                            'comment': 'Comment 1',
+                            'date': '2020-01-01',
+                            'department': str(D1),
+                            'department_pk': D1.pk,
+                            'inventory_date': None,
+                            'location': None,
+                            'plant_died': None,
+                            'seeded_date': None,
+                        }
+                    ],
+                }
+            ],
+            indi.outplanting_audit,
+        )
+
+        # change outplanting
+        cf = self.get_changeform("individuals", "outplanting", outpl.pk)
+        cf.save({
+            "department": str(D2.pk),
+            "inventory_date": "2023-04-05",
+            "comment": "Comment 2",
+        })
+
+        indi.refresh_from_db()
+        self.assertTrue(indi.is_alive_generated)
+        self.assertEqual("T2-D2", indi.departments_generated)
+
+        self.assertEqualNice(
+            [
+                {
+                    'date': today,
+                    'user': user.username,
+                    'user_pk': user.pk,
+                    'outplantings': [
+                        {
+                            'pk': outpl.pk,
+                            'comment': 'Comment 1',
+                            'date': '2020-01-01',
+                            'department': str(D1),
+                            'department_pk': D1.pk,
+                            'inventory_date': None,
+                            'location': None,
+                            'plant_died': None,
+                            'seeded_date': None,
+                        }
+                    ],
+                },
+                {
+                    'date': today,
+                    'user': user.username,
+                    'user_pk': user.pk,
+                    'outplantings': [
+                        {
+                            'pk': outpl.pk,
+                            'comment': 'Comment 2',
+                            'date': '2020-01-01',
+                            'department': str(D2),
+                            'department_pk': D2.pk,
+                            'inventory_date': '2023-04-05',
+                            'location': None,
+                            'plant_died': None,
+                            'seeded_date': None,
+                        }
+                    ],
+                }
+            ],
+            indi.outplanting_audit,
+        )
+
+        # delete outplanting
+        cf = self.get_changeform("individuals", "outplanting", outpl.pk)
+        cf.delete()
+
+        indi.refresh_from_db()
+        self.assertFalse(indi.is_alive_generated)
+        self.assertEqual("", indi.departments_generated)
+
+        self.assertEqualNice(
+            [
+                {
+                    'date': today,
+                    'user': user.username,
+                    'user_pk': user.pk,
+                    'outplantings': [
+                        {
+                            'pk': outpl.pk,
+                            'comment': 'Comment 1',
+                            'date': '2020-01-01',
+                            'department': str(D1),
+                            'department_pk': D1.pk,
+                            'inventory_date': None,
+                            'location': None,
+                            'plant_died': None,
+                            'seeded_date': None,
+                        }
+                    ],
+                },
+                {
+                    'date': today,
+                    'user': user.username,
+                    'user_pk': user.pk,
+                    'outplantings': [
+                        {
+                            'pk': outpl.pk,
+                            'comment': 'Comment 2',
+                            'date': '2020-01-01',
+                            'department': str(D2),
+                            'department_pk': D2.pk,
+                            'inventory_date': '2023-04-05',
+                            'location': None,
+                            'plant_died': None,
+                            'seeded_date': None,
+                        }
+                    ],
+                },
+                {
+                    'date': today,
+                    'user': user.username,
+                    'user_pk': user.pk,
+                    'outplantings': [],
+                }
+            ],
+            indi.outplanting_audit,
+        )
+
+    def test_individual_outplanting_audit_from_outplanting_form_change_individual(self):
+        """
+        Check that all individuals generated fields and outplanting_audit is changed
+        when editing Outplanting changeform and changing individual there.
+        That's not something users would normally do but needs to be accounted for.
+        Both individuals must be updated!
+        """
+        self.login("User1")
+        user = User.objects.get(username="User1")
+
+        D1, D2, D3 = (
+            Department.objects.get(code=code)
+            for code in ("D1", "D2", "D3")
+        )
+        indi1: Individual = Individual.objects.get(accession_number=1000)
+        self.assertTrue(indi1.is_alive_generated)
+        self.assertIsNone(indi1.outplanting_audit)
+        self.assertEqual("T1-D1", indi1.departments_generated)
+        outpl1 = indi1.outplanting_set.order_by("pk")[0]
+
+        indi2: Individual = Individual.objects.get(accession_number=1002)
+        self.assertTrue(indi2.is_alive_generated)
+        self.assertIsNone(indi2.outplanting_audit)
+        self.assertEqual("T2-D2", indi2.departments_generated)
+        outpl2a, outpl2b = indi2.outplanting_set.order_by("pk")
+
+        # change individual in outplanting
+        cf = self.get_changeform("individuals", "outplanting", outpl1.pk)
+        cf.save({
+            "individual": indi2.id_name_generated,
+        })
+
+        indi1.refresh_from_db()
+        self.assertFalse(indi1.is_alive_generated)
+        self.assertEqual("", indi1.departments_generated)
+
+        indi2.refresh_from_db()
+        self.assertTrue(indi2.is_alive_generated)
+        self.assertEqual("T1-D1 T2-D2", indi2.departments_generated)
+
+        today = datetime.date.today().isoformat()
+        self.assertEqualNice(
+            [
+                {
+                    'date': today,  # creation date is also today (from fixtures)
+                    'user': "-",
+                    'user_pk': None,
+                    'outplantings': [
+                        {
+                            'pk': outpl1.pk,
+                            'comment': None,
+                            'date': None,
+                            'department': str(D1),
+                            'department_pk': D1.pk,
+                            'inventory_date': None,
+                            'location': None,
+                            'plant_died': None,
+                            'seeded_date': None,
+                        }
+                    ],
+                },
+                {
+                    'date': today,
+                    'user': user.username,
+                    'user_pk': user.pk,
+                    'outplantings': [],
+                }
+            ],
+            indi1.outplanting_audit,
+        )
+
+        self.assertEqualNice(
+            [
+                {
+                    'date': today,
+                    'user': "-",
+                    'user_pk': None,
+                    'outplantings': [
+                        {
+                            'pk': outpl2a.pk,
+                            'comment': None,
+                            'date': "2000-01-01",
+                            'department': str(D2),
+                            'department_pk': D2.pk,
+                            'inventory_date': None,
+                            'location': None,
+                            'plant_died': None,
+                            'seeded_date': None,
+                        },
+                        {
+                            'pk': outpl2b.pk,
+                            'comment': None,
+                            'date': None,
+                            'department': None,
+                            'department_pk': None,
+                            'inventory_date': None,
+                            'location': None,
+                            'plant_died': None,
+                            'seeded_date': None,
+                        },
+                    ],
+                },
+                {
+                    'date': today,
+                    'user': user.username,
+                    'user_pk': user.pk,
+                    'outplantings': [
+                        {
+                            'pk': outpl1.pk,
+                            'comment': None,
+                            'date': None,
+                            'department': str(D1),
+                            'department_pk': D1.pk,
+                            'inventory_date': None,
+                            'location': None,
+                            'plant_died': None,
+                            'seeded_date': None,
+                        },
+                        {
+                            'pk': outpl2a.pk,
+                            'comment': None,
+                            'date': "2000-01-01",
+                            'department': str(D2),
+                            'department_pk': D2.pk,
+                            'inventory_date': None,
+                            'location': None,
+                            'plant_died': None,
+                            'seeded_date': None,
+                        },
+                        {
+                            'pk': outpl2b.pk,
+                            'comment': None,
+                            'date': None,
+                            'department': None,
+                            'department_pk': None,
+                            'inventory_date': None,
+                            'location': None,
+                            'plant_died': None,
+                            'seeded_date': None,
+                        },
+                    ],
+                }
+            ],
+            indi2.outplanting_audit,
         )

@@ -511,6 +511,10 @@ class TestAutocomplete(TestBase):
                     "id": "individuals-territory-code",
                     "limit": "individuals-outplanting-department__territory_id"
                 },
+                "department_full_decorator": {
+                    "id": "individuals-department-full_code",
+                    "limit": "individuals-outplanting-department_id"
+                }
             }
         )
 

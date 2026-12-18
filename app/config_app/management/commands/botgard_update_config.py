@@ -39,7 +39,7 @@ def update_config_in_database(verbosity: int = 1, **options):
     with transaction.atomic():
         for key in _defaults:
             value, descr, validator, translateable = _defaults[key]
-            is_json = isinstance(value, (list, tuple, dict))
+            is_json = isinstance(value, (list, tuple, dict, bool, int))
             is_geo = isinstance(value, Point)
 
             qset = KeyValue.objects.filter(key=key)

@@ -65,7 +65,7 @@ class Individual(IndividualBase(unique_name="individual")):
     # format is list of
     # {
     #    "date": "YYYY-MM-DD"|None,
-    #    "user": "username",
+    #    "user": "username"|None,
     #    "user_pk": int|None,
     #    "species": "full_name_generated",
     #    "species_pk": int,
@@ -448,10 +448,7 @@ class Individual(IndividualBase(unique_name="individual")):
                 user = original_instance.species_checked_by
                 if u := User.objects.filter(username=original_instance.species_checked_by).first():
                     user_pk = u.pk
-            else:
-                if u := original_instance.created_by:
-                    user = u.username
-                    user_pk = u.pk
+
             audit = [{
                 "date": original_instance.species_checked_date or original_instance.created_date,
                 "user": user,
@@ -500,7 +497,7 @@ class Individual(IndividualBase(unique_name="individual")):
         return [
             {
                 "pk": o.pk,
-                "department": str(o.department),
+                "department": None if o.department is None else str(o.department),
                 "department_pk": o.department_id,
                 "location": list(o.location) if o.location else None,
                 "seeded_date": o.seeded_date.isoformat() if o.seeded_date else None,
