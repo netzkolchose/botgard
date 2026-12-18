@@ -1,5 +1,20 @@
 # History & Changes
 
+The version number is semantic. Changes mean:
+- Major version: We don't know yet. Probably something huge like squashing all database migrations into one file
+- Minor version: There are new database migration files.
+- Patch version: Can mean any of
+  - package version updates
+  - new features
+  - fixes
+
+
+## v3.2.0 (2026/12)
+- fix updating individual "is alive" and the autplantings-audit when editing or deleting outplantings
+- increase custom property text length to 1024
+- allow hiding names of departments (just display code) with configuration `hide_department_name` 
+
+
 ## v3.1.2 (2026/12)
 - a few package security upgrades (django, pillow, requests, ...)
 - drop python 3.10 support (newest pillow requires 3.11)
