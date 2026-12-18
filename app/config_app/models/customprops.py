@@ -250,7 +250,7 @@ class PropertyValueText(models.Model):
     )
     value = models.CharField(
         verbose_name=_("value"),
-        max_length=256,
+        max_length=1024,
     )
 
     # TODO: showing the full value could be disturbing in the admin views
