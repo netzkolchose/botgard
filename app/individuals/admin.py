@@ -317,6 +317,7 @@ class IndividualAdmin(IndividualAdminMixin, ConfigurableTable):
 
         # -- Below is copied from Django 5.2 contrib/admin/options.py with some adjustments --
         # (does NEVER save the Individual, only the related Outplantings)
+        # (however, Individual generated fields must be updated)
 
         from django.contrib.admin.options import (
             TO_FIELD_VAR, IS_POPUP_VAR, DisallowedModelAdminToField, unquote, flatten_fieldsets,
@@ -328,7 +329,7 @@ class IndividualAdmin(IndividualAdminMixin, ConfigurableTable):
                 "The field %s cannot be referenced." % to_field
             )
 
-        obj = self.get_object(request, unquote(object_id), to_field)
+        obj: Individual = self.get_object(request, unquote(object_id), to_field)
         if obj is None:
             return self._get_obj_does_not_exist_redirect(
                 request, self.opts, object_id
@@ -351,6 +352,7 @@ class IndividualAdmin(IndividualAdminMixin, ConfigurableTable):
                 request, forms.Form(), formsets, add=False,
             )
             self.log_change(request, obj, change_message)
+            obj.calc_outplantings()
             return self.response_change(request, obj)
 
         readonly_fields = flatten_fieldsets(fieldsets)
