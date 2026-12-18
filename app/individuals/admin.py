@@ -580,21 +580,66 @@ class OutplantingAdmin(ConfigurableTable):
 
     def save_model(self, request, obj, form, change):
         """
-        Store outplantings_audit in Individual
+        Store outplantings_audit in Individual and update generated fields.
+        If the user has changed the individual in the form,
+        both old and new individuals must be updated.
         """
-        old_outplantings_data = None
-        old_individual_pk = None
+        # individual before change
+        old_individual: Individual = None
+        # old individual's outplanting data before change
+        old_individual_outplantings_data = None
+        # current individual's outolanting data before change
+        current_individual_outplantings_data = None
 
         if obj.individual:
-            old_individual_pk = obj.individual.pk
-            old_outplantings_data = obj.individual.get_outplantings_data()
+            current_individual_outplantings_data = obj.individual.get_outplantings_data()
+        
+        if change:
+            # fetch old Outplanting.individual
+            # (it is already overwritten on obj so ask DB again)
+            if pk := (
+                    Outplanting.objects.filter(pk=obj.pk)
+                    .values_list("individual_id", flat=True)
+                    .first()
+            ):
+                try:
+                    old_individual = Individual.objects.get(pk=pk)
+                except Individual.DoesNotExist:
+                    pass
+
+            if old_individual is not None:
+                old_individual_outplantings_data = old_individual.get_outplantings_data()
 
         super().save_model(request, obj, form, change)
 
-        if old_outplantings_data is not None:
-            if old_individual_pk == obj.individual.pk:
-                obj.individual.store_outplantings_audit(old_outplantings_data)
+        if old_individual:
+            old_individual.calc_outplantings()
+            if old_individual_outplantings_data is not None:
+                old_individual.store_outplantings_audit(old_individual_outplantings_data)
 
+        if not old_individual or old_individual.pk != obj.individual.pk:
+            obj.individual.calc_outplantings()
+
+        if current_individual_outplantings_data is not None:
+            obj.individual.store_outplantings_audit(current_individual_outplantings_data)
+
+    def delete_model(self, request, obj):
+        """
+        Store outplantings_audit in Individual and update generated fields
+        """
+        old_outplantings_data = None
+        individual: Individual = None
+
+        if obj.individual:
+            individual = obj.individual
+            old_outplantings_data = obj.individual.get_outplantings_data()
+
+        super().delete_model(request, obj)
+
+        if individual:
+            individual.calc_outplantings()
+        if old_outplantings_data is not None:
+            individual.store_outplantings_audit(old_outplantings_data)
 
 
 admin.site.register(Outplanting, OutplantingAdmin)

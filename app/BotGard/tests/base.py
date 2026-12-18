@@ -1113,6 +1113,13 @@ class ChangeForm:
         else:
             self.parent.assertIsNone(but)
 
+    def assert_delete_button(self, expected: bool = True):
+        but = self.soup.find("div", {"class": "submit-row"}).find("a", {"class": "deletelink"})
+        if expected:
+            self.parent.assertIsNotNone(but)
+        else:
+            self.parent.assertIsNone(but)
+
     def save(
             self,
             override_values: Union[None, Dict, QueryDict] = None,
@@ -1239,6 +1246,19 @@ class ChangeForm:
         if do_assert:
             sorted_names = sorted(f.name for f in self.fields)
             raise AssertionError(f"Form field '{name_or_element}' not found, got only {sorted_names}")
+
+    def delete(self):
+        """
+        Press delete button and confirm.
+        The ChangeForm is invalid afterwards!
+        """
+        a = self.soup.find("div", {"class": "submit-row"}).find("a", {"class": "deletelink"})
+        del_url = a.attrs["href"]
+        response = self.parent.client.post(del_url)
+        soup = self.parent.get_soup(response.content)
+        form_data = self.parent.get_form_data(soup.find("form", {"method": "post"}))
+        response = self.parent.client.post(del_url, form_data)
+        self.parent.assert_response(response, status=302)
 
     def parse(self, response):
         self.soup = bs4.BeautifulSoup(response.content.decode(), features="html.parser")

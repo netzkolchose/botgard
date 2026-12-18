@@ -351,3 +351,57 @@ class TestOutplantingPermissions(TestBase):
         # check generated fields
         self.assertEqual("", indi.departments_generated)
         self.assertFalse(indi.is_alive_generated)
+
+    def test_delete_outpl_in_outplanting_table(self):
+        """
+        Make sure that:
+        - user with delete-outplanting permission can do it (without individual change permission)
+        - individual generated fields are updated
+        """
+        self.login("only-outpl")
+        indi = Individual.objects.get(accession_number="1000")
+        D1 = Department.objects.get(code="D1")
+        orig_outpl_pk = indi.outplanting_set.order_by("pk")[0].pk
+        cf = self.get_changeform("individuals", "outplanting", pk=orig_outpl_pk)
+        cf.assert_save_button(True)
+        cf.assert_delete_button()
+        cf.delete()
+
+        indi.refresh_from_db()
+        self.assertEqual(
+            [],
+            list(indi.outplanting_set.all().order_by("pk").values_list("department__code", flat=True))
+        )
+
+        # check generated fields
+        self.assertEqual("", indi.departments_generated)
+        self.assertFalse(indi.is_alive_generated)
+
+        today = timezone.now().date().isoformat()
+        self.assertEqualNice(
+            [
+                {
+                    'date': today,
+                    'user': "-",
+                    'user_pk': None,
+                    'outplantings': [
+                        {
+                            'pk': orig_outpl_pk,
+                            'department': str(D1),
+                            'department_pk': D1.pk,
+                            'location': None, 'seeded_date': None, 'date': None,
+                            'inventory_date': None,
+                            'plant_died': None,
+                            'comment': None,
+                        }
+                    ],
+                },
+                {
+                    'date': today,
+                    'user': self.user_only_outpl.username,
+                    'user_pk': self.user_only_outpl.pk,
+                    'outplantings': [],  # empty
+                }
+            ],
+            indi.outplanting_audit,
+        )

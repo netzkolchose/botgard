@@ -500,7 +500,7 @@ class Individual(IndividualBase(unique_name="individual")):
         return [
             {
                 "pk": o.pk,
-                "department": str(o.department),
+                "department": None if o.department is None else str(o.department),
                 "department_pk": o.department_id,
                 "location": list(o.location) if o.location else None,
                 "seeded_date": o.seeded_date.isoformat() if o.seeded_date else None,
