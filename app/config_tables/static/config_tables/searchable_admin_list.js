@@ -178,10 +178,19 @@ $(document).ready(function() {
                 errorlist.appendChild(li);
             }
         }
-        const flex = document.createElement("div");
-        formrow.appendChild(flex);
+        let flex = document.createElement("div");
         flex.classList.add("custom-properties");
+        formrow.appendChild(flex);
+        let prev_order = null;
         for (const propdiv of prop_divs) {
+            const order = parseInt(propdiv.getAttribute("data-property-order"));
+            console.log(prev_order, order, order - prev_order);
+            if (prev_order && order - prev_order > 1) {
+                flex = document.createElement("div");
+                flex.classList.add("custom-properties");
+                formrow.appendChild(flex);
+            }
+            prev_order = order;
             flex.appendChild(propdiv);
         }
         fieldset.appendChild(formrow);
