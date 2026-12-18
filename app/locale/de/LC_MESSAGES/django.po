@@ -1595,7 +1595,7 @@ msgstr "Pflanzungen"
 
 #: individuals/models/outplanting.py:98
 msgid "territory + department"
-msgstr "Reviername + Abteilung"
+msgstr "Revier + Abteilung"
 
 #: individuals/models/territory.py:28
 msgid "# outplantings"
