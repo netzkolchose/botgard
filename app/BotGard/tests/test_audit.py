@@ -13,8 +13,13 @@ class TestAudit(TestBase):
     def test_individual_species_audit(self):
         self.login("User1")
 
-        Individual.objects.filter(accession_number=1000).update(species_comment="It's definitely Species 1")
+        Individual.objects.filter(accession_number=1000).update(
+            species_comment="It's definitely Species 1",
+            # make sure that created_by is not used in species_audit.user
+            created_by=User.objects.get(username="User2"),
+        )
         indi = Individual.objects.get(accession_number=1000)
+
         cf = self.get_changeform("individuals", "individual", indi.pk)
         # make sure, the audit widget is not displayed
         self.assertIsNone(cf.soup.find("div", {"class": "species-audit-widget"}))

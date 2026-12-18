@@ -593,7 +593,7 @@ class OutplantingAdmin(ConfigurableTable):
 
         if obj.individual:
             current_individual_outplantings_data = obj.individual.get_outplantings_data()
-        
+
         if change:
             # fetch old Outplanting.individual
             # (it is already overwritten on obj so ask DB again)
