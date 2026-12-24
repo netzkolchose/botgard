@@ -1,3 +1,4 @@
+import datetime
 import os
 import shutil
 import subprocess
@@ -31,7 +32,9 @@ def render_catalog(request, catalog: SeedCatalog):
         filename = work_dir / "catalog.tex"
         filename.write_text(tex_content)
 
-        program_output = []
+        program_output = [
+            f"{datetime.datetime.now().replace(microsecond=0)}\n",
+        ]
 
         for i in range(2):
             program_output.append(f"\n\nrun #{i+1}:\n\n")
@@ -58,12 +61,13 @@ def render_catalog(request, catalog: SeedCatalog):
         pdf_filename = work_dir / "catalog.pdf"
         pdf_target_filename = Path(settings.MEDIA_ROOT) / "pdf/catalog" / f"catalog-{catalog.pk}.pdf"
         try:
+            pdf_target_filename.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(pdf_filename, pdf_target_filename)
         except:
-            program_output += "ERROR: %s\n" % (_("Could not move %(pdf)s to %(targetpdf)s") % {
+            program_output.append("ERROR: %s\n" % (_("Could not move %(pdf)s to %(targetpdf)s") % {
                 "pdf": pdf_filename,
                 "targetpdf": pdf_target_filename,
-            })
+            }))
 
     catalog.debug_output = "\n".join(program_output)
     catalog.save()

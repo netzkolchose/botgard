@@ -59,7 +59,7 @@
     <div>{% trans 'Note that the PDF file already exists and the catalog is set to finalized!' %}</div>
     {% endif %}
 
-    {% if file_date and catalog.debug_output %}
+    {% if catalog.debug_output %}
     <div>
         <h3>Debug output:</h3>
         <pre>{{ catalog.debug_output }}</pre>

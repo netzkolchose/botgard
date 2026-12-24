@@ -1,4 +1,5 @@
 import datetime
+import traceback
 
 from django.template import Context, loader
 from django.http import HttpResponse, HttpResponseRedirect
@@ -140,7 +141,12 @@ def render_request(request, catalogId):
     except SeedCatalog.DoesNotExist:
         return HttpResponse(_("Unknown seed catalog %s") % str(catalogId), status=404)
 
-    render_catalog(request, catalog)
+    try:
+        render_catalog(request, catalog)
+    except Exception as e:
+        traceback.print_exc()
+        catalog.debug_output = f"{datetime.datetime.now().replace(microsecond=0)}: {type(e).__name__}: {e}"
+        catalog.save()
 
     return HttpResponseRedirect(
         reverse("seedcatalog:render", args=(catalog.pk,))
