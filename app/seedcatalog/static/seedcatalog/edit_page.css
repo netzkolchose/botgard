@@ -1,7 +1,25 @@
+
 .seed-table {
     border-collapse: collapse;
+
 }
 
 .seed-table tr:first-child {
     background-color: color-mix(in srgb, var(--body-bg), #888 30%);
 }
+
+tbody.included form.add,
+tbody.available form.remove {
+    display: none;
+}
+
+.edit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+
+    & > div {
+        margin-bottom: 20px;
+    }
+}
+

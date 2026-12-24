@@ -2,6 +2,7 @@ import os
 import datetime
 import time
 from typing import Optional
+from pathlib import Path
 
 from django.db import models
 from django.conf import settings
@@ -56,39 +57,46 @@ class SeedCatalog(models.Model):
 
     debug_output = models.TextField(verbose_name=_("debug output"), editable=False, blank=True, default="")
 
+    @property
+    def pdf_filename(self) -> Path:
+        return Path(settings.MEDIA_ROOT) / f"pdf/catalog/catalog-{self.pk}.pdf"
+
+    @property
+    def pdf_url(self) -> str:
+        return f"{settings.MEDIA_URL}/pdf/catalog/{self.pdf_filename.name}"
+
     def __str__(self):
         return '%s %d %s' % (_('seed catalog'), self.pk, self.release_date)
     __str__.admin_order_field = 'release_date'
 
     def manage_seed_decorator(self):
-        if self.is_finalized:
-            return _("finalized (%d seeds in catalog)") % self.seed.count()
         url = reverse("seedcatalog:edit_seeds", args=(self.pk,))
+        if self.is_finalized:
+            return mark_safe(_("finalized") + ' <a href="%s">%s</a>' % (
+                url,
+                _("(%d seeds in catalog)") % self.seed.count(),
+            ))
         return mark_safe('<a href="%s">%s</a>' % (url, _('Edit %d seeds in catalog') % self.seed.count()))
     manage_seed_decorator.short_description = _('Edit seeds in catalog')
     manage_seed_decorator.exclude_csv = True
 
     def pdf_file_decorator(self):
-        fileTarget = '%s/pdf/catalog/catalog-%d.pdf' % (settings.MEDIA_ROOT, self.pk)
-        urlTarget = '%s/pdf/catalog/catalog-%d.pdf' % (settings.MEDIA_URL, self.pk)
-        if os.path.isfile(fileTarget):
-            html = '<a href="%s?%s">PDF (%s)</a>' % (
-                urlTarget,
-                escape(datetime.datetime.now().isoformat()),
-                "%s" % time.ctime(os.path.getctime(fileTarget)),
+        fn = self.pdf_filename
+        if fn.is_file():
+            html = '<a href="%s?%s">%s (%s)</a>' % (
+                self.pdf_url,
+                datetime.datetime.now().isoformat(),
+                fn.name,
+                datetime.datetime.fromtimestamp(fn.stat().st_mtime).replace(microsecond=0).isoformat(),
             )
         else:
             html = _("not yet created")
-        if self.debug_output:
-            url = reverse("seedcatalog:debug", args=(self.pk,))
-            # Translators: show seed catalog debug output link hover text
-            html += ' (<a href="%s" title="%s">***</a>)' % (url, _("show debug output"))
         return mark_safe(html)
     pdf_file_decorator.short_description = 'PDF'
     pdf_file_decorator.exclude_csv = True
 
     def generate_catalog_decorator(self):
-        url = reverse("seedcatalog:generate", args=(self.pk, ))
+        url = reverse("seedcatalog:render", args=(self.pk, ))
         return mark_safe('<a href="%s">%s</a>' % (url, _("generate catalog")))
     generate_catalog_decorator.short_description = _('create')
     generate_catalog_decorator.exclude_csv = True

@@ -1,69 +1,52 @@
 $(function() {
 
-    const $container = $(".seed-catalog-container");
-    const add_seed_url = $container.attr("data-add-url");
-    const remove_seed_url = $container.attr("data-remove-url");
+    const error_msg = document.querySelector(".seed-catalog-container").getAttribute("data-error-msg");
 
-    function hook_add_remove_click() {
-        $('a[data-catalog]').on("click", function (e) {
+    function hook_submit() {
+        document.addEventListener("submit", async (e) => {
+            const form = e.target;
+            if (form.matches("form.remove-all-seeds")) {
+                await handle_remove_all_seeds(e);
+                return;
+            }
+
+            if (!form.matches("form.edit-seed"))
+                return;
+
+            const is_remove = form.matches("form.remove");
             e.preventDefault();
-            e.stopPropagation();
-            const
-                catalog_id = e.target.getAttribute("data-catalog"),
-                seed_id = e.target.getAttribute("data-seed"),
-                action = e.target.getAttribute("data-action");
 
-            exec_seed_action(action, catalog_id, seed_id);
-        });
-    }
+            const button = form.querySelector("button");
+            button.disabled = true;
+            try {
+                const res = await fetch(form.action, {method: "POST", body: new FormData(form)});
+                if (res.status !== 204)
+                    throw new Error(`Status: ${res.status}`);
 
-    function exec_seed_action(action, catalog_id, seed_id) {
-        let url;
-        switch (action) {
-            case "add": url = add_seed_url; break;
-            case "remove": url = remove_seed_url; break;
-            default: alert("Something went wrong"); return;
-        }
-
-        /* replace '0' with seed_id and '1' with catalog_id.
-            Must be careful because we replace numbers with other numbers!
-         */
-        url = url.replace("0", "X").replace("1", catalog_id).replace("X", seed_id);
-
-        window
-            .fetch(
-                new Request(url),
-                {
-                    "method": "GET",  // TODO: really should be PATCH or POST!
-                }
-            )
-            .then(function(response) {
-                if (response.status !== 200)
-                    throw "Sorry, the catalog could not be edited";
-                return response.text();
-            })
-            .then(function(text) {
-                $container.html(text);
-                hook_add_remove_click();
-                hook_confirm_link();
-            })
-            .catch(function(error) {
-                alert(`${error}`);
-            })
-        ;
-    }
-
-    function hook_confirm_link() {
-        $('a[data-confirm]').on("click", function (e) {
-            const message = e.target.getAttribute("data-confirm");
-            const do_it = window.confirm(message);
-            if (!do_it) {
-                e.preventDefault();
-                e.stopPropagation();
+                const row = form.closest("tr");
+                const neighbor = row.nextElementSibling || row.previousElementSibling;
+                document.querySelector(
+                    is_remove ? "tbody.available" : "tbody.included"
+                ).append(row);
+                neighbor?.querySelector("button").focus({preventScroll: true});
+            } catch (e) {
+                console.log(e);
+                alert(`${error_msg}. ${e}`);
+            } finally {
+                button.disabled = false;
             }
         });
     }
 
-    hook_add_remove_click();
+    async function handle_remove_all_seeds(e) {
+        const message = e.target.getAttribute("data-confirm");
+        const do_it = window.confirm(message);
+        if (!do_it) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+    }
+
+    hook_submit();
     hook_confirm_link();
 });
