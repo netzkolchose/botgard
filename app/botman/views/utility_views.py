@@ -22,7 +22,7 @@ def index_page(request):
     return HttpResponseRedirect("/admin/")
 
 
-# default fallback for "write_permission_required" decorators
+# default fallback for "permission_required" decorators
 def no_permission_page(request):
     return HttpResponse(format_lazy(
         '<p>{}</p><p><a href="/admin/logout/">{}</a></p>',

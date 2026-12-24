@@ -9,11 +9,6 @@ class TestSeedCatalog(TestBase):
     def setUpTestData(cls):
         create_test_fixtures()
 
-        cls.admin = User.objects.create_user(
-            username="admin", password="pass",
-            is_staff=True, is_superuser=True,
-        )
-
     def create_individuals(self, count: int):
         """
         Helper function, creates exactly <count> individuals in the database.
@@ -84,9 +79,9 @@ class TestSeedCatalog(TestBase):
 
         self.assertGreaterEqual(catalog.seed.all().count(), 3)
 
-        self.client.login(username="admin", password="pass")
+        self.login("User1")
 
-        response = self.client.get(reverse("seedcatalog:generate", args=(catalog.pk,)), follow=True)
+        response = self.client.post(reverse("seedcatalog:generate", args=(catalog.pk,)), follow=True)
         self.assertEqual(200, response.status_code)
         self.assertNotIn(
             "no_permission",
@@ -204,7 +199,7 @@ class TestSeedCatalog(TestBase):
         # now "finalize" catalog
 
         catalog = SeedCatalog.objects.latest_editable_catalog()
-        self.client.get(
+        self.client.post(
             reverse("seedcatalog:finalize_catalog", args=(catalog.pk, ))
         )
         catalog.refresh_from_db()

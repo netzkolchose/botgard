@@ -1,135 +1,101 @@
 from django.template import Context, loader
 from django.http import HttpResponse, HttpResponseRedirect
 from django.utils.translation import gettext_lazy as _
-from django.shortcuts import render
-
+from django.shortcuts import render, get_object_or_404
+from django.views.decorators.http import require_POST, require_http_methods
 from seedcatalog.models import *
 from individuals.models import *
-from tools.permissions import *
+from tools.permissions import permission_required
 from tools.admin_extensions import minimal_admin_context
 
 
-def render_catalog_edit(request, catalog: SeedCatalog, inline: bool = False, message: str = None):
-    seeds = catalog.seed.all()
+@permission_required("seedcatalog.change_seedcatalog")
+def edit_seeds(request, forId):
+    show_all = "all" in request.GET
 
-    allseeds = Individual.objects.filter(seed_available=True)
+    catalog = get_object_or_404(SeedCatalog, pk=forId)
+
+    seeds_included = catalog.seed.all()
+
+    seeds_available = (
+        Individual.objects.exclude(pk__in=seeds_included.values_list("pk", flat=True))
+    )
+    num_all_seeds = seeds_available.count()
+
+    if not show_all:
+        seeds_available = seeds_available.filter(seed_available=True)
 
     ctx = minimal_admin_context(
         request, SeedCatalog,
         title=_("Samen im Katalog bearbeiten"),
         extra={
-            'seeds': seeds,
-            'allseeds': allseeds,
+            'seeds_included': seeds_included,
+            'seeds_available': seeds_available,
             'catalog': catalog,
-            'catalog_message': message,
+            'show_all': show_all,
+            'num_indis': num_all_seeds,
         }
     )
 
-    template = 'seedcatalog/edit_inline.html' if inline else 'seedcatalog/edit_page.html'
-    return render(request, template, ctx)
+    return render(request, "seedcatalog/edit_page.html", ctx)
 
 
-@write_permission_required
-def edit_seeds(request, forId):
-    try:
-        catalog = SeedCatalog.objects.get(id=forId)
-    except SeedCatalog.DoesNotExist:
-        return HttpResponse(_('Catalog not found.'), status=404)
-
-    return render_catalog_edit(request, catalog)
-
-
-@write_permission_required
+@require_POST
+@permission_required("seedcatalog.change_seedcatalog")
 def remove_seed_from_catalog(request, seedId, catalogId):
-    try:
-        seed = Individual.objects.get(id=seedId)
-    except Individual.DoesNotExist:
-        return HttpResponse(_('Individual/Seed not found'), status=404)
-
-    try:
-        catalog = SeedCatalog.objects.get(id=catalogId)
-    except SeedCatalog.DoesNotExist:
-        return HttpResponse(_('Seed catalog not found'), status=404)
-
-    catalog.seed.remove(seed)
-    catalog.save()
-
-    if "_redirect" in request.GET:
-        return HttpResponseRedirect(request.GET["_redirect"])
-
-    message = _('%(seed)s removed from %(catalog)s') % {'seed': seed, 'catalog': catalog}
-
-    return render_catalog_edit(
-        request=request, catalog=catalog,
-        inline="inline" in request.GET,
-        message=message,
-    )
+    return edit_seed_action(request, catalogId, "remove", seedId)
 
 
-@write_permission_required
+@require_POST
+@permission_required("seedcatalog.change_seedcatalog")
 def remove_all_seeds_from_catalog(request, catalogId):
-    try:
-        catalog = SeedCatalog.objects.get(id=catalogId)
-    except SeedCatalog.DoesNotExist:
-        return HttpResponse(_('Seed catalog not found'), status=404)
-
-    catalog.seed.clear()
-    catalog.save()
-
-    return HttpResponseRedirect(reverse("seedcatalog:edit_seeds", args=(catalog.pk, )))
+    return edit_seed_action(request, catalogId, "remove_all")
 
 
-@write_permission_required
+@require_POST
+@permission_required("seedcatalog.change_seedcatalog")
 def add_seed_to_current_catalog(request, seedId):
-    try:
-        seed = Individual.objects.get(id=seedId)
-    except:
-        return HttpResponse(_('Individual/seed not found.'))
-
     try:
         catalog = SeedCatalog.objects.latest('pk')
     except:
-        return HttpResponse(_('Seed catalog not found'))
+        return HttpResponse(status=404)
 
-    catalog.seed.add(seed)
-    catalog.save()
-
-    seed.seed_available = True
-    seed.save()
-
-    if "_redirect" in request.GET:
-        return HttpResponseRedirect(request.GET["_redirect"])
-
-    return HttpResponse(
-        _('added %(seed)s to %(catalog)s (seeds are automatically marked as present)')
-            % { 'seed':str(seed), 'catalog':str(catalog) })
+    return edit_seed_action(request, catalog.pk, "add", seedId)
 
 
-@write_permission_required
+@require_POST
+@permission_required("seedcatalog.change_seedcatalog")
 def add_seed_to_catalog(request, seedId, catalogId):
-    try:
-        seed = Individual.objects.get(id=seedId)
-    except:
-        return HttpResponse(_('Individual/seed not found'))
+    return edit_seed_action(request, catalogId, "add", seedId)
 
-    try:
-        catalog = SeedCatalog.objects.get(id=catalogId)
-    except:
-        return HttpResponse(_('Seed catalog not found'))
 
-    catalog.seed.add(seed)
-    catalog.save()
+def edit_seed_action(
+        request,
+        catalogId: int,
+        action: str,
+        seedId: Optional[int] = None,
+):
+    catalog = get_object_or_404(SeedCatalog, pk=catalogId)
 
-    if "_redirect" in request.GET:
-        return HttpResponseRedirect(request.GET["_redirect"])
+    if catalog.is_finalized:
+        return HttpResponse(status=400)
 
-    message = _('%(seed)s added to %(catalog)s') % {'seed': seed, 'catalog': catalog}
+    seed = None
+    if seedId is not None:
+        seed = get_object_or_404(Individual, pk=seedId)
 
-    return render_catalog_edit(
-        request=request, catalog=catalog,
-        inline="inline" in request.GET,
-        message=message,
-    )
+    if action == "add":
+        catalog.seed.add(seed)
+        #catalog.save()
+
+    elif action == "remove":
+        catalog.seed.remove(seed)
+
+    elif action == "remove_all":
+        catalog.seed.clear()
+        return HttpResponseRedirect(reverse("seedcatalog:edit_seeds", args=(catalog.pk, )))
+
+    return HttpResponse(status=204)
 
 
 def generate_catalog(request, catalog: SeedCatalog):
@@ -225,7 +191,8 @@ def generate_catalog(request, catalog: SeedCatalog):
     catalog.save()
 
 
-@write_permission_required
+@require_POST
+@permission_required("seedcatalog.change_seedcatalog")
 def generate_request(request, catalogId):
 
     try:
@@ -238,7 +205,7 @@ def generate_request(request, catalogId):
     return HttpResponseRedirect(reverse("admin:seedcatalog_seedcatalog_changelist"))
 
 
-@login_required
+@permission_required("seedcatalog.change_seedcatalog")
 def debug_view(request, catalogId):
     try:
         catalog = SeedCatalog.objects.get(id=catalogId)
@@ -253,7 +220,8 @@ def debug_view(request, catalogId):
     return render(request, ctx["admin_base_tmpl"], ctx)
 
 
-@write_permission_required
+@require_POST
+@permission_required("seedcatalog.change_seedcatalog")
 def duplicate_catalog_request(request, catalogId):
     try:
         catalog = SeedCatalog.objects.get(id=catalogId)
@@ -267,7 +235,8 @@ def duplicate_catalog_request(request, catalogId):
     )
 
 
-@write_permission_required
+@require_POST
+@permission_required("seedcatalog.change_seedcatalog")
 def finalize_catalog_request(request, catalogId):
     try:
         catalog = SeedCatalog.objects.get(id=catalogId)

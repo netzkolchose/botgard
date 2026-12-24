@@ -9,11 +9,81 @@
 
 {% block page_content %}
 
-    <div class="seed-catalog-container"
-         data-add-url="{% url 'seedcatalog:add_seed' 0 1 %}?inline"
-         data-remove-url="{% url 'seedcatalog:remove_seed' 0 1 %}?inline"
+    <div
+            class="seed-catalog-container"
+            data-error-msg="{% trans 'Sorry, the change could not be saved.' %}"
     >
-        {% include './edit_inline.html' %}
+
+        <h1>{{catalog}}{% if catalog.is_finalized %} ({% trans 'finalized' %}){% endif %}</h1>
+        <div style="margin-bottom: 20px;">
+            <a href="{% url 'admin:individuals_seed_changelist' %}">Zu den Samen</a>&nbsp;&nbsp;&nbsp;
+            <a href="{% url 'admin:seedcatalog_seedcatalog_changelist' %}">Zu den Katalogen</a>
+        </div>
+
+        <div class="edit-actions">
+            <div>
+                <a href="#seeds-available">Zu den Samen, die in diesem Katalog fehlen</a>
+            </div>
+            {% if not show_all %}
+                <div>
+                    <a href="?all">Zeige alle {{ num_indis }} Individuen auch ohne "Samen vorhanden"</a>
+                </div>
+            {% endif %}
+
+            {% if not catalog.is_finalized %}
+            <div>
+                <form
+                        class="remove-all-seeds"
+                        action="{% url 'seedcatalog:remove_all_seeds' catalog.pk %}"
+                        method="post"
+                        data-confirm="Wirklich alle Samen aus dem Katalog entfernen? Die Zuordnung der Samen zu diesem Katalog geht vollständig verloren."
+                >
+                    {% csrf_token %}
+                    <button>Alle Samen aus dem Katalog entfernen</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
+        <h2 id="seeds-included">Samen in diesem Katalog</h2>
+        <table class="seed-table">
+            <tbody class="included">
+            <tr>
+                <td width="50">Bst.Nr.</td>
+                <td width="350">Samen</td>
+                <td>HC</td><td width="80">vorhanden</td>
+                <td width="120">Lager</td>
+                <td width="100">Nomenklatur</td>
+                {% if not catalog.is_finalized %}
+                <td width="180">aus Katalog entfernen</td>
+                {% endif %}
+            </tr>
+            {%for seed in seeds_included %}
+            {% include './edit_seed_row.html' %}
+            {%endfor%}
+            </tbody>
+        </table>
+
+        <br/>
+        <h2 id="seeds-available">Samen ausserhalb dieses Katalogs</h2>
+        <table class="seed-table">
+            <tbody class="available">
+            <tr>
+                <td width="50">Bst.Nr.</td>
+                <td width="350">Samen</td>
+                <td>HC</td><td width="80">vorhanden</td>
+                <td width="120">Lager</td>
+                <td width="100">Nomenklatur</td>
+                {% if not catalog.is_finalized %}
+                <td width="180">zu Katalog hinzufügen</td>
+                {% endif %}
+            </tr>
+            {%for seed in seeds_available %}
+            {% include './edit_seed_row.html' %}
+            {%endfor%}
+            </tbody>
+        </table>
+
     </div>
 
 {% endblock %}
