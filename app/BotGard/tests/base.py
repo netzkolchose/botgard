@@ -603,7 +603,7 @@ class ChangeListForm:
                 post_data = self.parent.get_form_data(form)
                 post_data["_confirmation_yes_button"] = ""
                 response = self.parent.client.post(self.url, data=dict(post_data), follow=True)
-        self.parent.assert_response(response, 200, f"For action '{action_name}'")
+        self.parent.assert_response(response, 200, msg=f"For action '{action_name}'")
         return response
 
     def request(self):
