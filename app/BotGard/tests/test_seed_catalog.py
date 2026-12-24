@@ -8,6 +8,12 @@ class TestSeedCatalog(TestBase):
     @classmethod
     def setUpTestData(cls):
         create_test_fixtures()
+        cls.create_user(
+            "Write",
+            "seedcatalog.view_seedcatalog", "seedcatalog.change_seedcatalog", "seedcatalog.add_seedcatalog",
+            "seedcatalog.can_finalize_catalog",
+        )
+        cls.create_user("NoWrite", "seedcatalog.view_seedcatalog")
 
     def create_individuals(self, count: int):
         """
@@ -34,6 +40,56 @@ class TestSeedCatalog(TestBase):
                 "seed_in_stock": i % 3 == 0,
                 "order_number": i,
             })
+
+    def create_catalog(self, is_finalized: bool = False) -> SeedCatalog:
+        catalog = SeedCatalog.objects.create(
+            release_date=timezone.now(),
+            valid_until_date=timezone.now(),
+            is_finalized=is_finalized,
+            copyright_note="netzkolchose.de",
+            preface="Our amazing seed catalog",
+            notes="Pay two and get three!",
+        )
+        for seed in Seed.objects.all():
+            catalog.seed.add(seed)
+
+        self.assertGreaterEqual(catalog.seed.all().count(), 3)
+
+        return catalog
+
+    def test_write_access(self):
+        seed = Individual.objects.get(accession_number="1000")
+
+        for user in ("Write", "NoWrite"):
+            catalog = self.create_catalog()
+            self.login(user)
+
+            for method, url, expected_status, expected_redirect in (
+                    ("get", reverse("seedcatalog:edit_seeds", args=(catalog.pk,)), 200, None),
+                    ("post", reverse("seedcatalog:remove_seed", args=(seed.pk, catalog.pk,)), 204, None),
+                    ("post", reverse("seedcatalog:add_seed", args=(seed.pk, catalog.pk,)), 204, None),
+                    ("post", reverse("seedcatalog:add_seed_to_current", args=(seed.pk,)), 204, None),
+                    ("post", reverse("seedcatalog:remove_all_seeds", args=(catalog.pk,)), 302, reverse("seedcatalog:edit_seeds", args=(catalog.pk,))),
+
+                    ("get", reverse("seedcatalog:render", args=(catalog.pk,)), 200, None),
+                    ("post", reverse("seedcatalog:render_request", args=(catalog.pk,)), 302, reverse("seedcatalog:render", args=(catalog.pk,))),
+
+                    ("post", reverse("seedcatalog:duplicate_catalog", args=(catalog.pk,)), 302, reverse("admin:seedcatalog_seedcatalog_change", args=(catalog.pk + 1,))),
+                    ("post", reverse("seedcatalog:finalize_catalog", args=(catalog.pk,)), 302, reverse("admin:seedcatalog_seedcatalog_change", args=(catalog.pk,))),
+            ):
+                with self.subTest(user=user, url=url, method=method):
+
+                    if method == "get":
+                        response = self.client.get(url)
+                    else:
+                        self.assert_response(self.client.get(url), status=405)
+                        response = self.client.post(url)
+
+                    if method != "get" and user == "NoWrite":
+                        self.assert_response(response, redirect=reverse("botman:no_permission"))
+                    else:
+                        self.assert_response(response, status=expected_status, redirect=expected_redirect)
+
 
     def test_damn_multipart_encoding_problem(self):
         """
@@ -66,18 +122,7 @@ class TestSeedCatalog(TestBase):
         )
 
     def test_seed_catalog_rendering(self):
-        catalog = SeedCatalog.objects.create(
-            release_date=timezone.now(),
-            valid_until_date=timezone.now(),
-            is_finalized=True,
-            copyright_note="netzkolchose.de",
-            preface="Our amazing seed catalog",
-            notes="Pay two and get three!",
-        )
-        for seed in Seed.objects.all():
-            catalog.seed.add(seed)
-
-        self.assertGreaterEqual(catalog.seed.all().count(), 3)
+        catalog = self.create_catalog(is_finalized=True)
 
         self.login("User1")
 

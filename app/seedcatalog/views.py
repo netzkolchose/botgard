@@ -14,7 +14,7 @@ from tools.admin_extensions import minimal_admin_context
 from seedcatalog.rendering import render_catalog
 
 
-@permission_required("seedcatalog.change_seedcatalog")
+@permission_required("seedcatalog.view_seedcatalog")
 def edit_seeds(request, forId):
     catalog = get_object_or_404(SeedCatalog, pk=forId)
 
@@ -106,7 +106,7 @@ def edit_seed_action(
     return HttpResponse(status=204)
 
 
-@permission_required("seedcatalog.change_seedcatalog")
+@permission_required("seedcatalog.view_seedcatalog")
 def render_view(request, catalogId):
     try:
         catalog = SeedCatalog.objects.get(id=catalogId)
@@ -160,7 +160,7 @@ def duplicate_catalog_request(request, catalogId):
     try:
         catalog = SeedCatalog.objects.get(id=catalogId)
     except:
-        return HttpResponse(_("Unknown seed catalog %s") % str(catalogId))
+        return HttpResponse(_("Unknown seed catalog %s") % str(catalogId), status=404)
 
     new_catalog = catalog.create_duplicate()
 
@@ -175,7 +175,7 @@ def finalize_catalog_request(request, catalogId):
     try:
         catalog = SeedCatalog.objects.get(id=catalogId)
     except SeedCatalog.DoesNotExist:
-        return HttpResponse(_("Unknown seed catalog %s") % str(catalogId))
+        return HttpResponse(_("Unknown seed catalog %s") % str(catalogId), status=404)
 
     if "seedcatalog.can_finalize_catalog" not in request.user.get_all_permissions():
         ctx = minimal_admin_context(request, SeedCatalog)
@@ -184,7 +184,7 @@ def finalize_catalog_request(request, catalogId):
             reverse("admin:seedcatalog_seedcatalog_change", args=(catalog.id,)),
             _("Return to catalog")
         )
-        return render(request, ctx["admin_base_tmpl"], ctx)
+        return render(request, ctx["admin_base_tmpl"], ctx, status=403)
 
     catalog.is_finalized = not catalog.is_finalized
     catalog.save()

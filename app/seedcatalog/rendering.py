@@ -36,6 +36,7 @@ def render_catalog(request, catalog: SeedCatalog):
             f"{datetime.datetime.now().replace(microsecond=0)}\n",
         ]
 
+        # TODO: ask sh why this runs two times
         for i in range(2):
             program_output.append(f"\n\nrun #{i+1}:\n\n")
 

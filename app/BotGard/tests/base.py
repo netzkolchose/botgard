@@ -104,6 +104,24 @@ class TestBase(TestCase):
 
     DEFAULT_PASSWORD = fixtures.DEFAULT_PASSWORD
 
+    @classmethod
+    def create_user(cls, username: str, *permissions: str):
+        user = User.objects.create_user(
+            username=username,
+            email=f"{username}@example.com",
+            password=cls.DEFAULT_PASSWORD,
+            is_active=True,
+            is_staff=True,
+        )
+        perm_list = []
+        for perm in permissions:
+            model_name, code_name = perm.split(".", maxsplit=1)
+            perm_list.append(Permission.objects.get(
+                content_type__model=model_name,
+                codename=code_name,
+            ))
+        user.user_permissions.set(perm_list)
+
     def assertEqualNice(self, a, b, msg=None):
         if a != b:
             full_msg = f"\nExpected:\n{pprint.pformat(a)}\nGot:\n{pprint.pformat(b)}"
@@ -186,15 +204,25 @@ class TestBase(TestCase):
             self,
             response: HttpResponse,
             status: Optional[int] = None,
+            redirect: Optional[str] = None,
             msg: Optional[str] = None
     ):
         if msg:
             msg = f", {msg}"
         else:
             msg = ""
+        if rd := response.headers.get("Location"):
+            msg += f"\nResponse redirect: {rd}"
+        if response.content:
+            msg += f"\nRepsponse content: {response.content[:200]}"
+
         if status is not None:
             if response.status_code != status:
                 raise AssertionError(f"Expected status {status}, got {response.status_code}{msg}",)
+
+        if redirect is not None:
+            self.assertEqual(302, response.status_code, msg)
+            self.assertIn(redirect, response.headers.get("Location") or "", msg)
 
     def assert_no_warning(self, response: HttpResponse):
         for pattern in (
