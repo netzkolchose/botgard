@@ -81,7 +81,7 @@ class TestSeedCatalog(TestBase):
 
         self.login("User1")
 
-        response = self.client.post(reverse("seedcatalog:generate", args=(catalog.pk,)), follow=True)
+        response = self.client.post(reverse("seedcatalog:render_request", args=(catalog.pk,)), follow=True)
         self.assertEqual(200, response.status_code)
         self.assertNotIn(
             "no_permission",
@@ -92,6 +92,11 @@ class TestSeedCatalog(TestBase):
 
         pdf_link = catalog.pdf_file_decorator()
         self.assertIn(".pdf", pdf_link, f"Debug output: {catalog.debug_output}")
+
+        self.assert_pdf(
+            pdf_data=catalog.pdf_filename.read_bytes(),
+            expected_size_cm=(21., 29.7),
+        )
 
     #@log_requests
     def test_seed_catalog_changelist_save_in_stock(self):

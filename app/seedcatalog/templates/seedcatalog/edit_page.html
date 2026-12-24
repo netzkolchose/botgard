@@ -13,13 +13,13 @@
             class="seed-catalog-container"
             data-error-msg="{% trans 'Sorry, the change could not be saved.' %}"
     >
-
-        <h1>{{catalog}}{% if catalog.is_finalized %} ({% trans 'finalized' %}){% endif %}</h1>
         <div style="margin-bottom: 20px;">
             <a href="{% url 'admin:individuals_seed_changelist' %}">Zu den Samen</a>&nbsp;&nbsp;&nbsp;
-            <a href="{% url 'admin:seedcatalog_seedcatalog_changelist' %}">Zu den Katalogen</a>
+            <a href="{% url 'admin:seedcatalog_seedcatalog_changelist' %}">Zu den Katalogen</a>&nbsp;&nbsp;&nbsp;
+            <a href="{% url 'seedcatalog:render' catalog.pk %}">{% trans 'Render catalog' %}</a>
         </div>
 
+        {% if not catalog.is_finalized %}
         <div class="edit-actions">
             <div>
                 <a href="#seeds-available">Zu den Samen, die in diesem Katalog fehlen</a>
@@ -30,7 +30,6 @@
                 </div>
             {% endif %}
 
-            {% if not catalog.is_finalized %}
             <div>
                 <form
                         class="remove-all-seeds"
@@ -42,8 +41,8 @@
                     <button>Alle Samen aus dem Katalog entfernen</button>
                 </form>
             </div>
-            {% endif %}
         </div>
+        {% endif %}
 
         <h2 id="seeds-included">Samen in diesem Katalog</h2>
         <table class="seed-table">
@@ -64,6 +63,7 @@
             </tbody>
         </table>
 
+        {% if not catalog.is_finalized %}
         <br/>
         <h2 id="seeds-available">Samen ausserhalb dieses Katalogs</h2>
         <table class="seed-table">
@@ -83,6 +83,7 @@
             {%endfor%}
             </tbody>
         </table>
+        {% endif %}
 
     </div>
 

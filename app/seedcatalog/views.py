@@ -1,3 +1,5 @@
+import datetime
+
 from django.template import Context, loader
 from django.http import HttpResponse, HttpResponseRedirect
 from django.utils.translation import gettext_lazy as _
@@ -8,11 +10,11 @@ from individuals.models import *
 from tools.permissions import permission_required
 from tools.admin_extensions import minimal_admin_context
 
+from seedcatalog.rendering import render_catalog
+
 
 @permission_required("seedcatalog.change_seedcatalog")
 def edit_seeds(request, forId):
-    show_all = "all" in request.GET
-
     catalog = get_object_or_404(SeedCatalog, pk=forId)
 
     seeds_included = catalog.seed.all()
@@ -22,12 +24,17 @@ def edit_seeds(request, forId):
     )
     num_all_seeds = seeds_available.count()
 
+    show_all = "all" in request.GET and not catalog.is_finalized
+
     if not show_all:
         seeds_available = seeds_available.filter(seed_available=True)
 
     ctx = minimal_admin_context(
         request, SeedCatalog,
-        title=_("Samen im Katalog bearbeiten"),
+        title=(
+            (_("Show seeds in catalog") if catalog.is_finalized else _("Edit seeds in catalog"))
+            + f": {catalog}"
+        ),
         extra={
             'seeds_included': seeds_included,
             'seeds_available': seeds_available,
@@ -98,130 +105,51 @@ def edit_seed_action(
     return HttpResponse(status=204)
 
 
-def generate_catalog(request, catalog: SeedCatalog):
-    import os
-    import shutil
-    import subprocess
-    import select
+@permission_required("seedcatalog.change_seedcatalog")
+def render_view(request, catalogId):
+    try:
+        catalog = SeedCatalog.objects.get(id=catalogId)
+    except SeedCatalog.DoesNotExist:
+        return HttpResponse(_("Unknown seed catalog %s") % str(catalogId), status=404)
 
-    seeds = catalog.seed.all().exclude(seed_available=False).order_by(
-        'species__family__family',
-        'species__family__genus', 'species__species',
-        'species__subspecies', 'species__variety'
-    )
-    c = {
-        "catalog": catalog,
-        "seeds": seeds,
-    }
-    t = loader.get_template('seedcatalog/latex/catalog.tex')
-    texContent = t.render(c)
+    fn = catalog.pdf_filename
+    file_date = None
+    if fn.is_file():
+        file_date = datetime.datetime.fromtimestamp(fn.stat().st_mtime)
 
-    texDirectory = os.path.join(settings.MEDIA_ROOT, "pdf/catalog/temp")
-    workingDirectory = os.path.join(texDirectory, request.COOKIES['sessionid'])
-    if os.path.exists(workingDirectory):
-        shutil.rmtree(workingDirectory)
-    os.makedirs(workingDirectory)
-    #os.chdir(workingDirectory)
-
-    filename = os.path.join(
-        workingDirectory,
-        "%s.%s" % ("catalog", "tex"),
+    ctx = minimal_admin_context(
+        request, SeedCatalog,
+        title=_("Render {catalog}").format(catalog=str(catalog)),
+        extra={
+            'catalog': catalog,
+            'hash': escape(datetime.datetime.now().replace(microsecond=0).isoformat()),
+            'num_seeds': catalog.seed.all().count(),
+            'file_name': fn.name,
+            'file_date': file_date,
+        }
     )
 
-    with open(filename, "w") as fp:
-        fp.write(texContent)
-
-    p = subprocess.Popen(
-        """
-        cd %(wdir)s
-        echo /usr/bin/pdflatex -interaction=nonstopmode -file-line-error -output-format pdf %(fn)s
-        cd %(wdir)s
-        echo "first run:"
-        /usr/bin/pdflatex -interaction=nonstopmode -file-line-error -output-format pdf %(fn)s
-        echo "second run:"
-        /usr/bin/pdflatex -interaction=nonstopmode -file-line-error -output-format pdf %(fn)s
-        """ % {
-            "wdir": workingDirectory,
-            "fn": filename,
-        },
-        shell=True, stdout=subprocess.PIPE)
-
-    fd_out = p.stdout.fileno()
-
-    poll_object = select.poll()
-    poll_object.register(fd_out, select.POLLIN)
-
-    stdoutString, stderrString = b"", b""
-
-    while p.poll() is None:
-        for fd, mask in poll_object.poll(100):
-            if mask & select.POLLIN:
-                if fd == fd_out:
-                    stdoutString += os.read(fd, 65535)
-
-    pdfPath = os.path.join(workingDirectory, "catalog.pdf")
-    pdfTargetFn = "catalog-%s.pdf" % catalog.id
-    pdfTarget = os.path.join(settings.MEDIA_ROOT, "pdf/catalog", pdfTargetFn)
-
-    debugtxt = ""
-
-    # copy pdf output to /media/pdf/catalog
-    try:
-        os.remove(pdfTarget)
-    except:
-        pass
-    try:
-        shutil.move(pdfPath, pdfTarget)
-    except:
-        debugtxt += "ERROR: %s\n" % (_("Could not move %(pdf)s to %(targetpdf)s") % {
-                                        "pdf": pdfPath,
-                                        "targetpdf": pdfTarget })
-    # remove temp traces..
-    os.chdir(settings.BASE_DIR)
-    try:
-        shutil.rmtree(workingDirectory)
-    except:
-        pass
-
-    if stderrString:
-        debugtxt += "STDERR: %s\n" % stderrString
-    debugtxt += "STDOUT: %s\n" % stdoutString
-
-    catalog.debug_output = debugtxt
-    catalog.save()
+    return render(request, "seedcatalog/render.html", ctx)
 
 
 @require_POST
 @permission_required("seedcatalog.change_seedcatalog")
-def generate_request(request, catalogId):
-
+def render_request(request, catalogId):
     try:
         catalog = SeedCatalog.objects.get(id=catalogId)
     except SeedCatalog.DoesNotExist:
-        return HttpResponse(_("Unknown seed catalog %s") % str(catalogId))
+        return HttpResponse(_("Unknown seed catalog %s") % str(catalogId), status=404)
 
-    generate_catalog(request, catalog)
+    render_catalog(request, catalog)
 
-    return HttpResponseRedirect(reverse("admin:seedcatalog_seedcatalog_changelist"))
-
-
-@permission_required("seedcatalog.change_seedcatalog")
-def debug_view(request, catalogId):
-    try:
-        catalog = SeedCatalog.objects.get(id=catalogId)
-    except SeedCatalog.DoesNotExist:
-        return HttpResponse(_("Unknown seed catalog %s") % str(catalogId))
-
-    ctx = minimal_admin_context(request, SeedCatalog, _("LateX debug output"))
-    if catalog.debug_output:
-        ctx["page_content"] = "<pre>%s</pre>" % escape(
-            catalog.debug_output.replace("\\n", "\n")
-        )
-    return render(request, ctx["admin_base_tmpl"], ctx)
+    return HttpResponseRedirect(
+        reverse("seedcatalog:render", args=(catalog.pk,))
+    )
+    #return HttpResponseRedirect(reverse("admin:seedcatalog_seedcatalog_changelist"))
 
 
 @require_POST
-@permission_required("seedcatalog.change_seedcatalog")
+@permission_required("seedcatalog.add_seedcatalog")
 def duplicate_catalog_request(request, catalogId):
     try:
         catalog = SeedCatalog.objects.get(id=catalogId)
