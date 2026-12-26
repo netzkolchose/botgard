@@ -45,7 +45,9 @@ from tickets.models import *
 from seedcatalog.models import *
 from herbaria.models import *
 from meta.models import *
-from meta.models import *
+from sidebar.models import *
+from plantimages.models import *
+from config_tables.models import *
 
 from . import fixtures
 from .fixtures import create_permission_group, create_test_fixtures
