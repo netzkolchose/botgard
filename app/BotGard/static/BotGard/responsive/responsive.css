@@ -17,6 +17,10 @@ select {
     background-size: 0.75rem 0.75rem;
 }
 
+#changelist {
+    width: 100%;
+}
+
 #changelist-form .results,
 .inline-group {
     -webkit-overflow-scrolling: touch;
