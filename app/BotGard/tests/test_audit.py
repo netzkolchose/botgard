@@ -544,7 +544,7 @@ class TestAudit(TestBase):
         self.assertTrue(indi.is_alive_generated)
         self.assertEqual("T1-D1", indi.departments_generated)
 
-        today = datetime.date.today().isoformat()
+        today = timezone.now().date().isoformat()
         outpl = indi.outplanting_set.order_by("pk")[0]
         self.assertEqualNice(
             [
@@ -720,7 +720,7 @@ class TestAudit(TestBase):
         self.assertTrue(indi2.is_alive_generated)
         self.assertEqual("T1-D1 T2-D2", indi2.departments_generated)
 
-        today = datetime.date.today().isoformat()
+        today = timezone.now().date().isoformat()
         self.assertEqualNice(
             [
                 {

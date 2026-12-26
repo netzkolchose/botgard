@@ -207,6 +207,7 @@ class TestBase(TestCase):
             response: HttpResponse,
             status: Optional[int] = None,
             redirect: Optional[str] = None,
+            no_permission: bool = False,
             msg: Optional[str] = None
     ):
         if msg:
@@ -225,6 +226,10 @@ class TestBase(TestCase):
         if redirect is not None:
             self.assertEqual(302, response.status_code, msg)
             self.assertIn(redirect, response.headers.get("Location") or "", msg)
+
+        if no_permission:
+            self.assertEqual(302, response.status_code, msg)
+            self.assertIn("no_permission", response.headers.get("Location") or "", msg)
 
     def assert_no_warning(self, response: HttpResponse):
         for pattern in (

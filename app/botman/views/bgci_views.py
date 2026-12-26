@@ -30,11 +30,16 @@ def map_bgci_view(request: HttpRequest):
         garden_qset[page * num_per_page: (page + 1) * num_per_page]
         .values("pk", "name", "address")
     )
-    bgci_gardens_per_garden = fuzzy_find_bgci_garden(
-        *(f'{i["name"]} {i["address"]}'.strip() for i in gardens),
-        max_num=10,
-        with_scores=True,
-    )
+    if gardens:
+        bgci_gardens_per_garden = fuzzy_find_bgci_garden(
+            *(f'{i["name"]} {i["address"]}'.strip() for i in gardens),
+            max_num=10,
+            with_scores=True,
+        )
+        if len(gardens) == 1:
+            bgci_gardens_per_garden = [bgci_gardens_per_garden]
+    else:
+        bgci_gardens_per_garden = []
 
     def score_to_color(score: float, bgci_gardens):
         ma = 260 #bgci_gardens[0][1]

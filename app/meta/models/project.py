@@ -10,6 +10,7 @@ from django.contrib import admin
 from BotGard import BotGardBaseModel
 from config_tables.admin import Configurable, configurable, CustomSelectHeaderFilter
 from ajax.autocomplete import AutoCompleteForm
+from tools.decorators import change_link_decorator
 
 
 class Project(BotGardBaseModel(unique_name="project", custom_properties=True)):
@@ -78,7 +79,7 @@ class Project(BotGardBaseModel(unique_name="project", custom_properties=True)):
 
     @configurable
     def change_link_decorator(self):
-        return mark_safe('<a href="%d/" class="changelink">%s</a>' % (self.pk, _('show')))
+        return change_link_decorator(self)
     change_link_decorator.short_description = _('show')
     change_link_decorator.exclude_csv = True
 

@@ -12,6 +12,7 @@ from species.models import Species
 from botman.models import BotanicGarden
 from individuals.models.individual_base import *
 import config_app
+from tools.decorators import delete_link_decorator, change_link_decorator
 
 
 class Entry(IndividualBase(unique_name="entry")):
@@ -127,26 +128,15 @@ class Entry(IndividualBase(unique_name="entry")):
 
     @configurable
     def change_link_decorator(self):
-        return _("show")
+        return change_link_decorator(self)
     change_link_decorator.short_description = _("show")
     change_link_decorator.exclude_csv = True
 
     @configurable
     def delete_link_decorator(self):
-        url = reverse("admin:entrybook_entry_delete", args=(self.pk,))
-        return mark_safe('<a href="%s" class="deletelink">%s</a>' % (url, _("delete")))
+        return delete_link_decorator(self)
     delete_link_decorator.short_description = _("delete")
     delete_link_decorator.exclude_csv = True
-
-    @configurable
-    def etikett_link_decorator(self):
-        from labels import label_link_decorator
-        return label_link_decorator(
-            "entry", self.pk, filename=self.ipen_generated
-        )
-
-    etikett_link_decorator.short_description = _("create label")
-    etikett_link_decorator.exclude_csv = True
 
     @configurable
     def etikett_link_decorator(self):

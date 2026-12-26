@@ -10,6 +10,7 @@ import django.contrib.gis.forms as gis_forms
 from django import forms
 
 from geo.util import geo_coord_to_html
+from tools.decorators import change_link_decorator
 from .individual import Individual
 from .territory import Department
 from config_tables.admin import configurable, Configurable
@@ -76,7 +77,7 @@ class Outplanting(BotGardBaseModel(unique_name="outplanting")):
 
     @configurable
     def change_link_decorator(self):
-        return _("show")
+        return change_link_decorator(self)
     change_link_decorator.short_description = _("show")
     change_link_decorator.exclude_csv = True
 
@@ -100,8 +101,7 @@ class Outplanting(BotGardBaseModel(unique_name="outplanting")):
 
     @configurable
     def individual_link_decorator(self):
-        url = reverse("admin:individuals_individual_change", args=(self.individual.pk,))
-        return mark_safe('<a href="%s">%s</a>' % (url, self.individual.ipen_generated))
+        return change_link_decorator(self.individual, self.individual.ipen_generated)
     individual_link_decorator.short_description = _("individual")
     individual_link_decorator.admin_order_field = "individual__ipen_generated"
 

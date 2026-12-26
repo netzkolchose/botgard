@@ -11,7 +11,7 @@ from BotGard import BotGardBaseModel
 from config_tables.admin import Configurable, configurable, CustomSelectHeaderFilter
 from ajax.autocomplete import AutoCompleteForm
 from tools import global_request
-
+from tools.decorators import change_link_decorator, delete_link_decorator, icon_yes_no
 
 PROTECTION_OF_SPECIES_CHOICES = (
     ('LC', 'LC (Least Concern)'),
@@ -84,15 +84,13 @@ class Family(BotGardBaseModel(unique_name="family", custom_properties=True)):
 
     @configurable
     def change_link_decorator(self):
-        url = reverse("admin:species_family_change", args=(self.pk,))
-        return mark_safe('<a href="%s" class="changelink">%s</a>' % (url, _('show')))
+        return change_link_decorator(self)
     change_link_decorator.short_description = _('show')
     change_link_decorator.exclude_csv = True
 
     @configurable
     def delete_link_decorator(self):
-        url = reverse("admin:species_family_delete", args=(self.pk,))
-        return mark_safe('<a href="%s" class="deletelink">%s</a>' % (url, _('delete')))
+        return delete_link_decorator(self)
     delete_link_decorator.short_description = _('delete')
     delete_link_decorator.exclude_csv = True
 
@@ -337,9 +335,7 @@ class Species(BotGardBaseModel(unique_name="species", custom_properties=True)):
                 .filter(pk=self.pk, individual__is_alive_generated=True)
                 .exists()
         )
-        return mark_safe('<span class="icon-%s"></span>' % (
-            "yes" if has_individuals else "no",
-        ))
+        return icon_yes_no(has_individuals)
     alive_individuals_decorator.short_description = _('alive individuals')
     alive_individuals_decorator.custom_header_filter = CustomSelectHeaderFilter(
         query_name=AliveIndividualsListFilter.parameter_name,

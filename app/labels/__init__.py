@@ -73,11 +73,12 @@ def label_link_decorator(
 
     qset = LabelDefinition.objects.filter(type=label_class)
     if not qset.exists():
-        return mark_safe('<a href="%s?type=%s">%s</a>!' % (
+        return format_html(
+            '<a href="{}?type={}">{}</a>!',
             reverse("admin:labels_labeldefinition_add"),
             label_class,
             _("define a label first"),
-        ))
+        )
 
     filename = valid_filename(filename or _("label"))
 

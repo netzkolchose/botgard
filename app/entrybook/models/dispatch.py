@@ -14,7 +14,7 @@ from BotGard.basemodel import BotGardBaseModel
 from config_tables.admin import configurable
 from ajax.autocomplete import AutoCompleteForm
 from individuals.numbers import get_new_dispatch_number
-
+from tools.decorators import change_link_decorator
 
 TRANSFER_TYPE_CHOICES = (
     ("plant", _("Plant")),
@@ -119,7 +119,7 @@ class Dispatch(BotGardBaseModel(unique_name="dispatch", custom_properties=True))
 
     @configurable
     def change_link_decorator(self):
-        return _("show")
+        return change_link_decorator(self)
     change_link_decorator.short_description = _("show")
     change_link_decorator.exclude_csv = True
 
@@ -127,20 +127,14 @@ class Dispatch(BotGardBaseModel(unique_name="dispatch", custom_properties=True))
     def label_link_decorator(self):
         from labels import label_link_decorator
         return label_link_decorator(
-            "garden", self.destination.pk, filename=self.individual.ipen_generated
+            "garden", self.destination.pk, filename=self.destination.name,
         )
     label_link_decorator.short_description = _("create label")
     label_link_decorator.exclude_csv = True
 
     @configurable
     def individual_link_decorator(self):
-        return mark_safe(format_html(
-            """
-            <a href="{}">{}</a>
-            """,
-            reverse("admin:individuals_individual_change", args=(self.individual.pk,)),
-            self.individual,
-        ))
+        return change_link_decorator(self.individual, self.individual)
     individual_link_decorator.short_description = _("individual")
     individual_link_decorator.admin_order_field = "individual__id_name_generated"
 
