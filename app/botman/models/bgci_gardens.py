@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from django.urls import reverse
 from django.utils.safestring import mark_safe
@@ -41,7 +42,7 @@ class BGCIGarden(BotGardBaseModel(unique_name="bgcigarden", custom_properties=Tr
     @configurable
     def bgci_link_decorator(self):
         url = f"https://gardensearch.bgci.org/garden/{self.bgci_id}"
-        return mark_safe('<a href="%s" target="_blank">%s</a>' % (url, _("website")))
+        return format_html('<a href="{}" target="_blank">{}</a>', url, _("website"))
     bgci_link_decorator.admin_order_field = 'website'
     bgci_link_decorator.short_description = _('BGCI website')
     bgci_link_decorator.as_csv = lambda s: s[s.index('<a href')+9:s.index('"', s.index('<a href')+9)] if "<a href" in s else s
@@ -49,7 +50,7 @@ class BGCIGarden(BotGardBaseModel(unique_name="bgcigarden", custom_properties=Tr
     @configurable
     def email_link_decorator(self):
         if self.email:
-            return mark_safe('<a href="mailto:%s">%s</a>' % (self.email, self.email[0:75]))
+            return format_html('<a href="mailto:{}">{}</a>', self.email, self.email[0:75])
         else:
             return "-"
     email_link_decorator.admin_order_field = 'email'

@@ -319,10 +319,13 @@ class Individual(IndividualBase(unique_name="individual")):
         url = "%s%s" % (settings.MEDIA_URL, image.image)
         try:
             thumb_url = get_thumbnailer(image.image)['preview'].url
-        except InvalidImageFormatError:
+        except:
             return ""
-        alt = image.comment
-        return mark_safe('<a href="%s" title="%s" target="_blank"><img src="%s" alt="%s"/></a>' % (url, alt, thumb_url, alt))
+        alt = image.comment or str(self)
+        return format_html(
+            '<a href="{}" title="{}" target="_blank"><img src="{}" alt="{}"/></a>',
+            url, alt, thumb_url, alt
+        )
     image_decorator.short_description = _("image")
     image_decorator.exclude_csv = True
 

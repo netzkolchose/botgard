@@ -47,7 +47,8 @@ if missing_set := set(
 
 
 BGCI_GARDENS = [
-    {"bgci_id": 23, "ipen_code": "GARD", "name": "BGCI1", "type": "Botanic Garden/Arboretum", "bgci_data": {"some": "data"}},
+    {"bgci_id": 23, "ipen_code": "GARD", "name": "BGCI1", "type": "Botanic Garden/Arboretum", "email": "garden@example.com", "bgci_data": {"some": "data"}},
+    {"bgci_id": 24, "ipen_code": "GARDO", "name": "BGCI2", "type": "Botanic Garden/Arboretum", "bgci_data": {"some": "data"}},
 ]
 
 BOTANIC_GARDENS = [
@@ -223,6 +224,9 @@ def create_test_fixtures():
             code=data.get("code") or data["name"].replace(" ", "-")[-6:],
             number=data.get("number") or i,
             address=data.get("address"),
+            email=f"garden{i}@example.com" if i > 0 else None,
+            bgci_id=1000 + i if i > 0 else None,
+            website=f"garden{i}.com" if i > 0 else None,
         )
         _add_prop(model, data)
 

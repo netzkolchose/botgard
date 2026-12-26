@@ -533,6 +533,7 @@ class ChangeListForm:
         self.fields: List[ChangeListForm.FormField] = []
         self.headers: List[ChangeListForm.Header] = []
         self.rows: List[Dict[str, Any]] = []
+        self.rows_html: List[Dict[str, str]] = []
         self.num_pages = 0
         self.request()
 
@@ -610,7 +611,10 @@ class ChangeListForm:
 
     def request(self):
         response = self.parent.client.get(self.url, query_params=self.query_params)
-        self.parent.assertEqual(200, response.status_code)
+        self.parent.assert_response(
+            response, status=200,
+            msg=f"\nURL: {self.url}\nQUERY: {self.query_params}",
+        )
         self.parent.assert_no_warning(response)
         self.parse(response.content.decode())
 
@@ -618,6 +622,7 @@ class ChangeListForm:
         self.soup = bs4.BeautifulSoup(html, features="html.parser")
         self.fields = []
         self.rows = []
+        self.rows_html = []
         if expect_table:
             self._parse_form()
             self._parse_table()
@@ -792,7 +797,7 @@ class ChangeListForm:
                 ]),
             },
         )
-        self.parent.assertEqual(302, response.status_code)  # redirects to changelist
+        self.parent.assert_response(response, redirect=self.url)  # redirects to changelist
 
         self.request()
         if not not_in_new_columns:
@@ -814,20 +819,28 @@ class ChangeListForm:
                     ret[h.name]["limit"] = ac_limit
         return ret
 
-    def assert_rows(self, rows: List[dict], msg: Optional[str] = None):
+    def assert_rows(
+            self,
+            rows: List[dict],
+            msg: Optional[str] = None,
+            html: bool = False,
+    ):
         """
         Assert that current display rows matches the list of `rows` provided.
-        Ignores extra columns in changelist
+        Ignores additional columns in changelist which are not in `rows`
         """
+        table_rows = self.rows_html if html else self.rows
+
         if msg:
             msg = f"\n{msg}"
         else:
             msg = ""
-        if len(rows) != len(self.rows):
+        if len(rows) != len(table_rows):
             raise AssertionError(
-                f"Expected {len(rows)} rows, got {len(self.rows)}:\n{pprint.pformat(self.rows)}{msg}"
+                f"Expected {len(rows)} rows, got {len(table_rows)}:\n{pprint.pformat(table_rows)}{msg}"
             )
-        for i, (expected_row, row) in enumerate(zip(rows, self.rows)):
+
+        for i, (expected_row, row) in enumerate(zip(rows, table_rows)):
             for key, expected_value in expected_row.items():
                 if key not in row:
                     raise AssertionError(
@@ -836,8 +849,36 @@ class ChangeListForm:
                 self.parent.assertEqual(
                     expected_value,
                     row[key],
-                    f"In {i}th row. Got:\n{pprint.pformat(self.rows)}{msg}"
+                    f"In {i}th row. Got:\n{pprint.pformat(table_rows)}{msg}"
                 )
+
+    def assert_rows_list(
+            self,
+            rows: List[List[str]],
+            msg: Optional[str] = None,
+            html: bool = False,
+    ):
+        """
+        Assert that current display rows matches the list of `rows` exactly.
+        Column order matters! The action-checkbox is not considered!
+        """
+        table_rows = self.rows_html if html else self.rows
+
+        if msg:
+            msg = f"\n{msg}"
+        else:
+            msg = ""
+        if len(rows) != len(table_rows):
+            raise AssertionError(
+                f"Expected {len(rows)} rows, got {len(table_rows)}:\n{pprint.pformat(table_rows)}{msg}"
+            )
+
+        for i, (expected_row, row) in enumerate(zip(rows, table_rows)):
+            self.parent.assertEqual(
+                list(expected_row),
+                list(row[key] for key in row.keys() if key != "action-checkbox"),
+                f"In {i}th row. Got:\n{pprint.pformat(table_rows)}{msg}"
+            )
 
     def get_autocomplete_response(
             self,
@@ -958,7 +999,8 @@ class ChangeListForm:
 
         for tr in table.find("tbody").find_all("tr"):
             row = {}
-            for td in itertools.chain(tr.find_all("td"), tr.find_all("th")):
+            row_html = {}
+            for col_idx, td in enumerate(itertools.chain(tr.find_all(["td", "th"]))):
                 name = None
                 for klass in td.attrs["class"]:
                     if klass == "action-checkbox":
@@ -972,7 +1014,12 @@ class ChangeListForm:
                 if inp := td.find("input"):
                     value = self.get_form_field(inp)
                 row[name] = value
+                # get html contents, but skip the edit-link in first row
+                if col_idx == 1 and (inner := td.find("a")):
+                    td = inner
+                row_html[name] = td.decode_contents().strip()
             self.rows.append(row)
+            self.rows_html.append(row_html)
 
     def _parse_paginator(self):
         p = self.soup.find("p", {"class": "paginator"})

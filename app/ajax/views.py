@@ -205,7 +205,7 @@ def model_fieldvalues_json(request):
         return _get_list(request)
     except:
         traceback.print_exc()
-        return HttpResponse(status=400)
+        return JsonResponse({"error": "bad request"}, status=400)
 
 
 @login_required
@@ -214,7 +214,7 @@ def choice_fieldvalues_json(request):
 
     app, modelname, fieldname = request.GET.get("id").split("-")
     term = request.GET.get("term", "").lower()
-    Model = apps.get_model(app, modelname)
+    Model = get_model_for_request(request, app, modelname, fieldname)
 
     if not term:
         return JsonResponse({"state": "empty"})
