@@ -12,6 +12,7 @@ from django.db.models.signals import post_save, pre_delete, post_delete, post_in
 from config_tables.admin import Configurable, configurable
 from ajax.autocomplete import AutoCompleteForm
 from BotGard import BotGardBaseModel
+from tools.decorators import delete_link_decorator, change_link_decorator, email_decorator
 
 
 def ExternalCatalogBase(unique_name: str):
@@ -65,8 +66,7 @@ class ExternalCatalog(ExternalCatalogBase(unique_name="externalcatalog")):
 
     @configurable
     def delete_link_decorator(self):
-        url = reverse("admin:botman_externalcatalog_delete", args=(self.pk,))
-        return mark_safe('<a href="%s" class="deletelink">%s</a>' % (url, _('delete')))
+        return delete_link_decorator(self)
     delete_link_decorator.short_description = _('delete')
     delete_link_decorator.exclude_csv = True
 
@@ -87,8 +87,7 @@ class ExternalCatalog(ExternalCatalogBase(unique_name="externalcatalog")):
     @configurable
     def garden_link_decorator(self):
         if self.garden:
-            url = reverse("admin:botman_botanicgarden_change", args=(self.garden.pk,))
-            return mark_safe('<a href="%s" class="changelink">%s</a>' % (url, self.garden))
+            return change_link_decorator(self.garden, self.garden)
         return "-"
     garden_link_decorator.admin_order_field = "garden__full_name_generated"
     garden_link_decorator.short_description = _('Botanic garden')
@@ -109,8 +108,7 @@ class ExternalCatalogArchive(ExternalCatalogBase(unique_name="externalcatalogarc
 
     @configurable
     def delete_link_decorator(self):
-        url = reverse("admin:botman_externalcatalog_delete", args=(self.pk,))
-        return mark_safe('<a href="%s" class="deletelink">%s</a>' % (url, _('delete')))
+        return delete_link_decorator(self)
     delete_link_decorator.short_description = _('delete')
     delete_link_decorator.exclude_csv = True
 
@@ -131,8 +129,7 @@ class ExternalCatalogArchive(ExternalCatalogBase(unique_name="externalcatalogarc
     @configurable
     def garden_link_decorator(self):
         if self.garden:
-            url = reverse("admin:botman_botanicgarden_change", args=(self.garden.pk,))
-            return mark_safe('<a href="%s" class="changelink">%s</a>' % (url, self.garden))
+            return change_link_decorator(self.garden, self.garden)
         return "-"
     garden_link_decorator.admin_order_field = "garden__full_name_generated"
     garden_link_decorator.short_description = _('Botanic garden')
@@ -197,8 +194,7 @@ class OutgoingOrder(BotGardBaseModel(unique_name="outgoingorder", creation_field
     @configurable
     def garden_link_decorator(self):
         if self.garden:
-            url = reverse("admin:botman_botanicgarden_change", args=(self.garden.pk,))
-            return mark_safe('<a href="%s" class="changelink">%s</a>' % (url, self.garden))
+            return change_link_decorator(self.garden, self.garden)
         return "-"
     garden_link_decorator.admin_order_field = "garden__full_name_generated"
     garden_link_decorator.short_description = _('Botanic garden')
@@ -207,7 +203,7 @@ class OutgoingOrder(BotGardBaseModel(unique_name="outgoingorder", creation_field
     @configurable
     def garden_email_decorator(self):
         if self.garden and self.garden.email:
-            return mark_safe('<a href="mailto:%s">%s</a>' % (self.garden.email, self.garden.email[0:75]))
+            return email_decorator(self.garden.email)
         else:
             return "-"
     garden_email_decorator.admin_order_field = 'garden__email'
@@ -217,7 +213,7 @@ class OutgoingOrder(BotGardBaseModel(unique_name="outgoingorder", creation_field
     @configurable
     def user_email_decorator(self):
         if self.user and self.user.email:
-            return mark_safe('<a href="mailto:%s">%s</a>' % (self.user.email, self.user.email[0:75]))
+            return email_decorator(self.user.email)
         else:
             return "-"
     user_email_decorator.admin_order_field = 'user__email'

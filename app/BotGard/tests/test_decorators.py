@@ -1,3 +1,4 @@
+from tools.decorators import change_link_decorator, delete_link_decorator
 from .base import *
 
 class TestDecorators(TestBase):
@@ -12,6 +13,8 @@ class TestDecorators(TestBase):
     def test_decorators_garden(self):
         cl = self.get_changelist("botman", "botanicgarden")
         cl.set_columns([
+            "change_link_decorator",
+            "delete_link_decorator",
             "bgci_link_decorator",
             "email_link_decorator",
             "website_link_decorator",
@@ -31,18 +34,24 @@ class TestDecorators(TestBase):
 </div>"""
         cl.assert_rows_list([
             [
+                str(change_link_decorator(BotanicGarden.objects.get(name="Garden 1"))),
+                str(delete_link_decorator(BotanicGarden.objects.get(name="Garden 1"))),
                 "-",
                 "-",
                 "-",
                 get_label_deco(BotanicGarden.objects.get(name="Garden 1")),
             ],
             [
+                str(change_link_decorator(BotanicGarden.objects.get(name="Garden 2"))),
+                str(delete_link_decorator(BotanicGarden.objects.get(name="Garden 2"))),
                 '<a href="https://gardensearch.bgci.org/garden/1001" target="_blank">1001</a>',
                 '<a href="mailto:garden1@example.com">garden1@example.com</a>',
                 '<a href="https://garden1.com" target="_blank">garden1.com</a>',
                 get_label_deco(BotanicGarden.objects.get(name="Garden 2")),
             ],
             [
+                str(change_link_decorator(BotanicGarden.objects.get(name="Garden 3"))),
+                str(delete_link_decorator(BotanicGarden.objects.get(name="Garden 3"))),
                 '<a href="https://gardensearch.bgci.org/garden/1002" target="_blank">1002</a>',
                 '<a href="mailto:garden2@example.com">garden2@example.com</a>',
                 '<a href="https://garden2.com" target="_blank">garden2.com</a>',
@@ -56,4 +65,23 @@ class TestDecorators(TestBase):
         cl.assert_rows_list([
             ['<a href="https://gardensearch.bgci.org/garden/23" target="_blank">website</a>', '<a href="mailto:garden@example.com">garden@example.com</a>'],
             ['<a href="https://gardensearch.bgci.org/garden/24" target="_blank">website</a>', "-"],
+        ], html=True)
+
+    def test_decorators_external_catalogs(self):
+        cl = self.get_changelist("botman", "externalcatalog")
+        cl.set_columns([
+            "delete_link_decorator",
+            "garden_link_decorator",
+        ])
+        garden1 = BotanicGarden.objects.get(name="Garden 1")
+        garden2 = BotanicGarden.objects.get(name="Garden 2")
+        cl.assert_rows_list([
+            [
+                delete_link_decorator(ExternalCatalog.objects.get(garden=garden2)),
+                change_link_decorator(garden2, garden2),
+            ],
+            [
+                delete_link_decorator(ExternalCatalog.objects.get(garden=garden1)),
+                change_link_decorator(garden1, garden1),
+            ]
         ], html=True)

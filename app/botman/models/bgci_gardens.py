@@ -9,6 +9,7 @@ from django.contrib.auth import get_user_model
 from config_tables.admin import Configurable, configurable
 from ajax.autocomplete import AutoCompleteForm
 from tools.countries import ISO_COUNTRY_CHOICES
+from tools.decorators import email_decorator
 from BotGard import BotGardBaseModel
 
 
@@ -49,10 +50,7 @@ class BGCIGarden(BotGardBaseModel(unique_name="bgcigarden", custom_properties=Tr
 
     @configurable
     def email_link_decorator(self):
-        if self.email:
-            return format_html('<a href="mailto:{}">{}</a>', self.email, self.email[0:75])
-        else:
-            return "-"
+        return email_decorator(self.email)
     email_link_decorator.admin_order_field = 'email'
     email_link_decorator.short_description = _('email')
     email_link_decorator.as_csv = lambda s: s[s.index('<a href')+16:s.index('"', s.index('<a href')+16)] if "<a href" in s else s
