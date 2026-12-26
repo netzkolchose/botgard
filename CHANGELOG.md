@@ -8,6 +8,10 @@ The version number is semantic. Changes mean:
   - new features
   - fixes
 
+## v3.2.1 (2026/12)
+- security fixes:
+  - csrf protection for edit-seed views
+
 
 ## v3.2.0 (2026/12)
 - fix updating individual "is alive" and the autplantings-audit when editing or deleting outplantings

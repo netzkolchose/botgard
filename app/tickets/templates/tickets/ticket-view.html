@@ -20,9 +20,9 @@
 
 	<ul>
 		{% for label in labels %}
-            <li>
-                <span style="display: inline-block; width: 300px;">{{ label.individual }}</span>
-                <span style="display: inline-block; width: 400px;">
+            <li style="display: flex; justify-content: space-between; flex-wrap: wrap">
+                <div style="width: 30%; min-width: 20rem">{{ label.individual }}</div>
+                <div style="width: 30%; min-width: 20rem">
                     {% if print_labels %}
                         <a href="{{ label.get_label_url }}" class="print-label-link"
                            data-label-url="{{ label.get_set_done_url }}">
@@ -37,12 +37,12 @@
                             </a>
                         {% endif %}
                     {% endif %}
-                </span>
-                {% if print_labels %}
-                    <span style="display: inline-block; width: 300px;">
+                </div>
+                <div style="width: 10%; min-width: 2rem">
+                    {% if print_labels %}
                         {{ label.is_done_decorator|safe }}
-                    </span>
-                {% endif %}
+                    {% endif %}
+                </div>
 			</li>
 		{% endfor%}
 	</ul>
@@ -50,11 +50,16 @@
     <hr/>
 
     <div class="submit-row" style="padding: 20px;">
+        <form
+                method="post"
+                action="{% url 'tickets:state' ticket.pk %}"
+        >
+            {% csrf_token %}
+            <input type="submit" class="default" value="{{ next_state_text|capfirst }}">
+        </form>
+
         <a href="{{ change_list_url }}" class="button">
             {% trans 'Abort' %}
-        </a>
-    	<a href="{{ ticket.pk }}?changeState=True" class="button">
-            {{ next_state_text|capfirst }}
         </a>
     </div>
 
