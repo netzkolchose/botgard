@@ -29,6 +29,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.contrib.auth.models import Permission, Group
 from django.contrib.auth import get_user_model
 from django.contrib.admin.models import LogEntry
+from django.contrib.gis import geos
 from django.http import HttpRequest, HttpResponse, QueryDict
 import django.contrib.admin
 from django.contrib.gis import geos
@@ -137,9 +138,14 @@ class TestBase(TestCase):
             if model._meta.label_lower not in INVISIBLE_MODELS
         ]
 
-    def get_model_admins(self) -> List[Tuple[Type[models.Model], admin.ModelAdmin]]:
+    def get_model_admins(
+            self,
+            configurable: bool = False,
+    ) -> List[Tuple[Type[models.Model], admin.ModelAdmin]]:
         admins = []
         for klass, admin in django.contrib.admin.site._registry.items():
+            if configurable and not isinstance(admin, Configurable):
+                continue
             admins.append((klass, admin))
         admins.sort(key=lambda t: t[0]._meta.label_lower)
         return admins
@@ -640,6 +646,12 @@ class ChangeListForm:
         sorted_names = sorted(f.name for f in self.fields)
         raise AssertionError(f"Form field '{name_or_element}' not found, got only {sorted_names}")
 
+    def get_header(self, name: str) -> Header:
+        for head in self.headers:
+            if head.name == name:
+                return head
+        raise AssertionError(f"Header '{name}' not found in {self.model_name} ModelAdmin")
+
     def get_row(self, **filters) -> Dict[str, Any]:
         row = self.find_row(**filters)
         if not row:
@@ -862,6 +874,7 @@ class ChangeListForm:
             rows: List[List[str]],
             msg: Optional[str] = None,
             html: bool = False,
+            limit_rows: Optional[int] = None,
     ):
         """
         Assert that current display rows matches the list of `rows` exactly.
@@ -873,16 +886,28 @@ class ChangeListForm:
             msg = f"\n{msg}"
         else:
             msg = ""
+
+        if limit_rows:
+            table_rows = table_rows[:limit_rows]
+
+        for i, (expected_row, row) in enumerate(zip(rows, table_rows)):
+            row = list(row[key] for key in row.keys() if key != "action-checkbox")
+            for j, (expected_cell, cell) in enumerate(zip(expected_row, row)):
+                self.parent.assertEqual(
+                    expected_cell,
+                    cell,
+                    f"In {i}th row, {j}th column.\nGot:\n{cell}\nExpected:\n{expected_cell}"
+                    f"\nGot full table:\n{pprint.pformat(table_rows)}{msg}"
+                )
+            self.parent.assertEqual(
+                list(expected_row),
+                row,
+                f"In {i}th row. Got:\n{pprint.pformat(table_rows)}{msg}"
+            )
+
         if len(rows) != len(table_rows):
             raise AssertionError(
                 f"Expected {len(rows)} rows, got {len(table_rows)}:\n{pprint.pformat(table_rows)}{msg}"
-            )
-
-        for i, (expected_row, row) in enumerate(zip(rows, table_rows)):
-            self.parent.assertEqual(
-                list(expected_row),
-                list(row[key] for key in row.keys() if key != "action-checkbox"),
-                f"In {i}th row. Got:\n{pprint.pformat(table_rows)}{msg}"
             )
 
     def get_autocomplete_response(
@@ -1022,7 +1047,7 @@ class ChangeListForm:
                 # get html contents, but skip the edit-link in first row
                 if col_idx == 1 and (inner := td.find("a")):
                     td = inner
-                row_html[name] = td.decode_contents().strip()
+                row_html[name] = td.decode_contents(formatter="html").strip()
             self.rows.append(row)
             self.rows_html.append(row_html)
 

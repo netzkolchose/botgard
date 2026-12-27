@@ -6,7 +6,12 @@ from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 
-def change_link_decorator(model: Optional[models.Model], text: Optional[Any] = None):
+def change_link_decorator(
+        model: Optional[models.Model],
+        text: Optional[Any] = None,
+        title: Optional[str] = None,
+        no_pen: bool = False,
+):
     if model is None:
         return "-"
     appname = model._meta.app_label
@@ -16,7 +21,18 @@ def change_link_decorator(model: Optional[models.Model], text: Optional[Any] = N
         text = str(text)
     else:
         text = _("show")
-    return format_html('<a class="changelink" href="{}">{}</a>', url, text)
+    changelink = ""
+    if not no_pen:
+        changelink = 'class="changelink" '
+    if title:
+        title = format_html(' title="{}"', title)
+    else:
+        title = ""
+    return format_html(
+        '<a %shref="{}"%s>{}</a>' % (changelink, title),
+        url,
+        text,
+    )
 
 
 def delete_link_decorator(model: models.Model):

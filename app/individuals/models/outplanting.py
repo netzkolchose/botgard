@@ -83,31 +83,47 @@ class Outplanting(BotGardBaseModel(unique_name="outplanting")):
 
     @configurable
     def department_decorator(self):
-        return "%s" % self.department.code if self.department else "-"
+        if not self.department:
+            return "-"
+        return change_link_decorator(
+            self.department, self.department.code, title=self.department.name, no_pen=True
+        )
     department_decorator.short_description = _("department")
     department_decorator.admin_order_field = "department__code"
 
     @configurable
-    def territory_decorator(self):
-        return "%s" % self.department.territory if self.department else "-"
-    territory_decorator.short_description = _("territory")
-    territory_decorator.admin_order_field = "department__territory__code"
-
-    @configurable
     def department_full_decorator(self):
-        return self.department.full_code if self.department else "-"
+        if not self.department:
+            return "-"
+        return change_link_decorator(
+            self.department, self.department.full_code, title=self.department.name, no_pen=True
+        )
     department_full_decorator.short_description = _("territory + department")
     department_full_decorator.admin_order_field = "department__full_code"
 
     @configurable
+    def territory_decorator(self):
+        if not self.department:
+            return "-"
+        return change_link_decorator(
+            self.department.territory, self.department.territory.name_generated, no_pen=True
+        )
+    territory_decorator.short_description = _("territory")
+    territory_decorator.admin_order_field = "department__territory__code"
+
+    @configurable
     def individual_link_decorator(self):
-        return change_link_decorator(self.individual, self.individual.ipen_generated)
+        return change_link_decorator(self.individual, self.individual.ipen_generated, no_pen=True)
     individual_link_decorator.short_description = _("individual")
     individual_link_decorator.admin_order_field = "individual__ipen_generated"
 
     @configurable
     def species_decorator(self):
-        return self.individual.species.full_name_generated
+        return change_link_decorator(
+            self.individual.species,
+            self.individual.species.full_name_generated,
+            no_pen=True,
+        )
     species_decorator.short_description = _('species')
     species_decorator.admin_order_field = "individual__species__full_name_generated"
 

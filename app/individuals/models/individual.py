@@ -197,7 +197,7 @@ class Individual(IndividualBase(unique_name="individual")):
                 '<a href="{}" title="{}">{}</a> ',
                 url, department.name, mark_safe(department.full_code.replace(" ", "&nbsp;"))
             ))
-        return mark_safe("<br/>\n".join(links))
+        return mark_safe("<br>\n".join(links))
 
     def _get_territories_html(self):
         links = []
@@ -211,7 +211,7 @@ class Individual(IndividualBase(unique_name="individual")):
                 '<a href="{}" title="{}">{}</a> ',
                 url, territory.name, mark_safe(territory.code.replace(" ", "&nbsp;"))
             ))
-        return mark_safe("<br/>\n".join(links))
+        return mark_safe("<br>\n".join(links))
 
     @configurable
     def change_link_decorator(self):
@@ -239,7 +239,7 @@ class Individual(IndividualBase(unique_name="individual")):
 
     @configurable
     def species_link_decorator(self):
-        return change_link_decorator(self.species, self.species)
+        return change_link_decorator(self.species, self.species, no_pen=True)
     species_link_decorator.short_description = __("species", "species", 1)
     species_link_decorator.admin_order_field = "species"
     # redirection to field for filter-list
@@ -754,6 +754,18 @@ class Seed(Individual):
         verbose_name = _("seed")
         verbose_name_plural = _("seeds")
         proxy = True
+
+    @configurable
+    def change_link_decorator(self):
+        return change_link_decorator(self)
+    change_link_decorator.short_description = _("show")
+    change_link_decorator.exclude_csv = True
+
+    @configurable
+    def delete_link_decorator(self):
+        return delete_link_decorator(self)
+    delete_link_decorator.short_description = _("delete")
+    delete_link_decorator.exclude_csv = True
 
     @configurable
     def family_single(self):
