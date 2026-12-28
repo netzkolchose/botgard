@@ -23,6 +23,7 @@ class Outplanting(BotGardBaseModel(unique_name="outplanting")):
     class Meta:
         verbose_name = _("Outplanting")
         verbose_name_plural = _("Outplantings")
+        ordering = ("pk", )
 
     _id_field = "full_name_generated"
 

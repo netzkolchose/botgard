@@ -293,7 +293,7 @@ class TestDecorators(TestBase):
                 ),
                 self.get_label_deco(indis[1], indis[1].ipen_generated),
                 "-",
-                """<a href="https://www.openstreetmap.org/directions?from=81.0%2C88.0#map=19/81.0/88.0" target="_blank" title="longitude: 88.0, latitude: 81.0">88.0/81.0, <a href="https://www.openstreetmap.org/directions?from=77.0%2C66.0#map=19/77.0/66.0" target="_blank" title="longitude: 66.0, latitude: 77.0">66.0/77.0</a></a>""",
+                """<a href="https://www.openstreetmap.org/directions?from=77.0%2C66.0#map=19/77.0/66.0" target="_blank" title="longitude: 66.0, latitude: 77.0">66.0/77.0, <a href="https://www.openstreetmap.org/directions?from=81.0%2C88.0#map=19/81.0/88.0" target="_blank" title="longitude: 88.0, latitude: 81.0">88.0/81.0</a></a>""",
                 """<span class="icon-no"></span>""",
                 change_link_decorator(species[1], species[1].full_name_generated, no_pen=True),
                 "{} <br/>\n{}".format(
@@ -329,8 +329,8 @@ class TestDecorators(TestBase):
         deps = list(Department.objects.all())
         terris = list(Territory.objects.all())
         outpls = list(Outplanting.objects.all())
-        outpls[4].location = geos.Point(23, 42)
-        outpls[4].save()
+        outpls[2].location = geos.Point(23, 42)
+        outpls[2].save()
 
         cl = self.get_changelist("individuals", "outplanting")
         cl.set_columns([
@@ -345,24 +345,24 @@ class TestDecorators(TestBase):
         ])
         cl.assert_rows_list([
             [
-                change_link_decorator(outpls[4]),
+                change_link_decorator(outpls[0]),
+                change_link_decorator(deps[0], deps[0].code, title=deps[0].name, no_pen=True),
+                change_link_decorator(deps[0], deps[0].full_code, title=deps[0].name, no_pen=True),
+                change_link_decorator(indis[0], indis[0].ipen_generated, no_pen=True),
+                self.get_label_deco(outpls[0], outpls[0].full_name_generated),
                 "-",
-                "-",
-                change_link_decorator(indis[1], indis[1].ipen_generated, no_pen=True),
-                self.get_label_deco(outpls[4], outpls[4].full_name_generated),
-                """<a href="https://www.openstreetmap.org/directions?from=42.0%2C23.0#map=19/42.0/23.0" target="_blank" title="longitude: 23.0, latitude: 42.0">23.0/42.0</a>""",
-                change_link_decorator(species[1], species[1].full_name_generated, no_pen=True),
-                "-",
+                change_link_decorator(species[0], species[0].full_name_generated, no_pen=True),
+                change_link_decorator(terris[0], terris[0].name_generated, no_pen=True),
             ],
             [
-                change_link_decorator(outpls[3]),
+                change_link_decorator(outpls[1]),
+                change_link_decorator(deps[0], deps[0].code, title=deps[0].name, no_pen=True),
+                change_link_decorator(deps[0], deps[0].full_code, title=deps[0].name, no_pen=True),
+                change_link_decorator(indis[1], indis[1].ipen_generated, no_pen=True),
+                self.get_label_deco(outpls[1], outpls[1].full_name_generated),
                 "-",
-                "-",
-                change_link_decorator(indis[2], indis[2].ipen_generated, no_pen=True),
-                self.get_label_deco(outpls[3], outpls[3].full_name_generated),
-                "-",
-                change_link_decorator(species[2], species[2].full_name_generated, no_pen=True),
-                "-",
+                change_link_decorator(species[1], species[1].full_name_generated, no_pen=True),
+                change_link_decorator(terris[0], terris[0].name_generated, no_pen=True),
             ],
             [
                 change_link_decorator(outpls[2]),
@@ -370,7 +370,7 @@ class TestDecorators(TestBase):
                 change_link_decorator(deps[1], deps[1].full_code, title=deps[1].name, no_pen=True),
                 change_link_decorator(indis[2], indis[2].ipen_generated, no_pen=True),
                 self.get_label_deco(outpls[2], outpls[2].full_name_generated),
-                "-",
+                """<a href="https://www.openstreetmap.org/directions?from=42.0%2C23.0#map=19/42.0/23.0" target="_blank" title="longitude: 23.0, latitude: 42.0">23.0/42.0</a>""",
                 change_link_decorator(species[2], species[2].full_name_generated, no_pen=True),
                 change_link_decorator(terris[1], terris[1].name_generated, no_pen=True),
             ],
