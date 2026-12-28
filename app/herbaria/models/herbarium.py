@@ -23,6 +23,7 @@ class Herbarium(BotGardBaseModel(unique_name="herbarium", custom_properties=True
     class Meta:
         verbose_name = _("Herbarium")
         verbose_name_plural = _("Herbarium")
+        ordering = ("date_created", )
 
     _id_field = "name"
 

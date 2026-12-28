@@ -867,9 +867,9 @@ class TestAutocomplete(TestBase):
         for query in ("groß", "gross", "stück"):
             cl.set_filters({"individual__id_name_generated__icontains": query})
             cl.assert_rows([
-                {"individual_link_decorator": self.individuals[2].id_name_generated},
-                {"individual_link_decorator": self.individuals[1].id_name_generated},
                 {"individual_link_decorator": self.individuals[0].id_name_generated},
+                {"individual_link_decorator": self.individuals[1].id_name_generated},
+                {"individual_link_decorator": self.individuals[2].id_name_generated},
             ])
 
     def test_autocomplete_protected_models(self):

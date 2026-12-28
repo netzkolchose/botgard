@@ -69,6 +69,7 @@ class HerbariumSpecimen(BotGardBaseModel(unique_name="herbariumspecimen", custom
     class Meta:
         verbose_name = _("Specimen")
         verbose_name_plural = _("Specimens")
+        ordering = ("collection_date", "herbarium__date_created", "individual__accession_number")
 
     herbarium = models.ForeignKey(
         to="herbaria.Herbarium",

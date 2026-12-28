@@ -141,10 +141,13 @@ class TestBase(TestCase):
     def get_model_admins(
             self,
             configurable: bool = False,
+            visible: bool = False,
     ) -> List[Tuple[Type[models.Model], admin.ModelAdmin]]:
         admins = []
         for klass, admin in django.contrib.admin.site._registry.items():
             if configurable and not isinstance(admin, Configurable):
+                continue
+            if visible and f"{klass._meta.app_label}.{klass._meta.model_name}" in INVISIBLE_MODELS:
                 continue
             admins.append((klass, admin))
         admins.sort(key=lambda t: t[0]._meta.label_lower)

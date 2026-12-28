@@ -122,14 +122,18 @@ Datum
             ],
             [
                 ["Herbarium", "IPEN", "Collector"],
-                ["Herbarium1", "ES-0-GARD2-1003", "User2"],
                 ["Herbarium1", "CZ-0-GARD1-1002", "User1"],
+                ["Herbarium1", "ES-0-GARD2-1003", "User2"],
             ],
             expect_unchecked_nomenclature=True,
         )
 
     def assert_table(
-            self, label_model: LabelDefinition, object_type: str, object_model, expected_lines: List[List[str]],
+            self,
+            label_model: LabelDefinition,
+            object_type: str,
+            object_model,
+            expected_lines: List[List[str]],
             expect_unchecked_nomenclature: bool = False,
     ):
         self.assert_csv(label_model, object_type, object_model, expected_lines, expect_unchecked_nomenclature)

@@ -33,6 +33,7 @@ class SeedCatalog(models.Model):
         verbose_name = _('seed catalog')
         verbose_name_plural = _('seed catalogs')
         permissions = (("can_finalize_catalog", _("can finalize a seed catalog")),)
+        ordering = ("-release_date",)
 
     _id_field = "release_date"
 

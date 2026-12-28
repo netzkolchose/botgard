@@ -36,6 +36,15 @@ class TestAllViews(TestBase):
             urls.append((url_name, params))
         return urls
 
+    def test_model_ordering(self):
+        for model_class, model_admin in self.get_model_admins(visible=True):
+            with self.subTest(model=model_class.__name__):
+                if not model_class._meta.ordering:
+                    if not model_admin.ordering:
+                        raise AssertionError(
+                            f"No ordering defined for {model_class.__name__}"
+                        )
+
     def test_model_views(self):
         """
         Call each model's admin:change page

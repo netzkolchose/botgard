@@ -8,6 +8,7 @@ class KeyValue(models.Model):
     class Meta:
         verbose_name = _('Variable')
         verbose_name_plural = _('Variables')
+        ordering = ("key", )
 
     type = models.CharField(
         verbose_name=_('type'), max_length=1, default='t',
