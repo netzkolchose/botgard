@@ -254,7 +254,7 @@ class TestDecorators(TestBase):
             individual=indis[1],
             department=deps[1],
             date="2020-01-01",
-            location=geos.Point(88, 99)
+            location=geos.Point(88, 89)
         )
         indis[1].calc_outplantings()
         # geo coords
@@ -293,7 +293,7 @@ class TestDecorators(TestBase):
                 ),
                 self.get_label_deco(indis[1], indis[1].ipen_generated),
                 "-",
-                """<a href="https://www.openstreetmap.org/directions?from=77.0%2C66.0#map=19/77.0/66.0" target="_blank" title="longitude: 66.0, latitude: 77.0">66.0/77.0, <a href="https://www.openstreetmap.org/directions?from=81.0%2C88.0#map=19/81.0/88.0" target="_blank" title="longitude: 88.0, latitude: 81.0">88.0/81.0</a></a>""",
+                """<a href="https://www.openstreetmap.org/directions?from=77.0%2C66.0#map=19/77.0/66.0" target="_blank" title="longitude: 66.0, latitude: 77.0">66.0/77.0, <a href="https://www.openstreetmap.org/directions?from=89.0%2C88.0#map=19/89.0/88.0" target="_blank" title="longitude: 88.0, latitude: 89.0">88.0/89.0</a></a>""",
                 """<span class="icon-no"></span>""",
                 change_link_decorator(species[1], species[1].full_name_generated, no_pen=True),
                 "{} <br/>\n{}".format(
