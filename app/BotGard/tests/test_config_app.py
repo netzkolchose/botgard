@@ -22,17 +22,12 @@ class TestConfigApp(TestBase):
     def test_individual_ipen_generated_custom_jena(self):
         """test custom setting used in jena"""
         KeyValue.objects.create(key="ipen_creation_individual", type="n", value_normal_text="""
-"{}-{}-{}-{}".format(
-    str.upper(self.ipen_country),
-    str.upper(self.ipen_transfer_restricted),
-    str.upper(self.ipen_garden_code.code or "XX"),
-    self.ipen_accession_number,
-    ) + (
-        f"-{self.accession_extension}" 
-        if self.accession_extension and self.ipen_garden_code.code == "GARD2" 
-        else ""
-    )
-""")
+{{self.ipen_country|upper}}
+-{{self.ipen_transfer_restricted}}
+-{% if self.ipen_garden_code.code %}{{self.ipen_garden_code.code|upper}}{% else %}XX{% endif %}
+-{{self.ipen_accession_number}}
+{% if self.accession_extension and self.ipen_garden_code.code == "GARD2" %}-{{self.accession_extension}}{% endif %}
+""".strip())
         for accession_number, expected_ipen in (
             ("1000", "AU-0-GARD1-1000"),
             ("1001", "IT-0-GARD2-1001-10"),
@@ -58,9 +53,9 @@ class TestConfigApp(TestBase):
 
         # also check IPEN endpoint without pk
         for expected_ipen, params in (
-                ("XX-X-XXX-x", ""),
-                ("AB-X-XXX-x", "?ipen_country=AB"),
-                ("XX-X-ABC-x", "?ipen_garden_code=ABC"),
+                ("XX-0-XXX-x", ""),
+                ("AB-0-XXX-x", "?ipen_country=AB"),
+                ("XX-0-ABC-x", "?ipen_garden_code=ABC"),
                 ("XY-1-JENA-123", "?ipen_country=XY&ipen_transfer_restricted=1&ipen_garden_code=JENA&ipen_accession_number=123"),
         ):
             response = self.client.get(reverse("individuals:individual_ipen") + params)
@@ -70,7 +65,7 @@ class TestConfigApp(TestBase):
     def test_entry_ipen_generated(self):
         model = Entry.objects.get(accession_number="10")
         self.assertEqual("xx-x-x-10", model.ipen_generated)
-        model.ipen_country = "AU"
+        model.ipen_country = "au"
         model.ipen_transfer_restricted = "1"
         model.ipen_garden_code = "1 (GARD2/Garden 2)"  # what autocomplete would fill into changeform
         model.save()
@@ -78,16 +73,27 @@ class TestConfigApp(TestBase):
         self.assertEqual("AU-1-GARD2-10", model.ipen_generated)
 
     def test_entry_ipen_generated_custom(self):
-        # some really wierd ipen-generator
         KeyValue.objects.create(key="ipen_creation_entry", type="n", value_normal_text="""
-f"{len(self.ipen_generated)}-Dobbstown-{self.ipen_generated}"
-""")
+{% if self.ipen_country %}{{self.ipen_country.split.0|upper}}{% else %}xx{% endif %}
+-{% if self.ipen_transfer_restricted %}{{self.ipen_transfer_restricted}}{% else %}x{% endif %}
+-{% if self.get_ipen_garden_code %}{{self.get_ipen_garden_code}}{% else %}x{% endif %}
+-{% if self.ipen_accession_number %}{{self.ipen_accession_number}}{% else %}x{% endif %}
+{% if self.accession_extension and self.get_ipen_garden_code == "GARD2" %}-{{self.accession_extension}}{% endif %}
+""".strip())
         model = Entry.objects.get(accession_number="10")
+        model.ipen_country = "es"
+        model.ipen_transfer_restricted = "1"
+        model.ipen_garden_code = "0 (GARD1/Garden 1)"  # what autocomplete would fill into changeform
+        model.accession_extension = "W"
         model.save()
-        self.assertEqual("9-Dobbstown-xx-x-x-10", model.ipen_generated)
+        model.refresh_from_db()
+        self.assertEqual("ES-1-GARD1-10", model.ipen_generated)
+
+        model.ipen_garden_code = "1 (GARD2/Garden 2)"  # what autocomplete would fill into changeform
         model.save()
-        self.assertEqual("21-Dobbstown-9-Dobbstown-xx-x-x-10", model.ipen_generated)
-        
+        model.refresh_from_db()
+        self.assertEqual("ES-1-GARD2-10-W", model.ipen_generated)
+
     def test_config_app_admin(self):
         """
         Tests that value fields in changeform are properly hidden according to type

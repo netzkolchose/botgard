@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy as __
 from django.contrib.auth import get_user_model
 from django.utils import timezone
+from django.template import Template, Context
 import django.contrib.gis.forms as gis_forms
 
 from geo.widgets import BotGardOpenLayersWidget
@@ -266,19 +267,25 @@ def _validate_ipen_creation(code):
 
 config_app.register_key(
     "ipen_creation_entry",
-    default=""""{}-{}-{}-{}".format(
-self.ipen_country.split()[0].upper() if self.ipen_country else "xx",
-self.ipen_transfer_restricted.upper() if self.ipen_transfer_restricted else "x",
-self.get_ipen_garden_code() or "x",
-self.ipen_accession_number or "x",
-)""",
-    description="A python expression that generates the full IPEN from an Entry. The Entry instance is available as `self`",
+    default="""
+{% if self.ipen_country %}{{self.ipen_country.split.0|upper}}{% else %}xx{% endif %}
+-{% if self.ipen_transfer_restricted %}{{self.ipen_transfer_restricted}}{% else %}x{% endif %}
+-{% if self.get_ipen_garden_code %}{{self.get_ipen_garden_code}}{% else %}x{% endif %}
+-{% if self.ipen_accession_number %}{{self.ipen_accession_number}}{% else %}x{% endif %}
+""".strip(),
+    description="A template that generates the full IPEN from an Entry. The Entry instance is available as `self`",
     validator=_validate_ipen_creation,
     translateable=False,
 )
 
 
-def generate_entry_ipen(entry: Entry, code=None):
-    if code is None:
-        code = config_app.get_value("ipen_creation_entry")
-    return eval(code, {"self": entry})
+def generate_entry_ipen(entry: Entry, template: Optional[str] = None):
+    if template is None:
+        template = config_app.get_value("ipen_creation_entry")
+
+    return (
+        Template(template)
+        .render(Context({"self": entry}))
+        .replace("\n", "")
+        .strip()
+    )

@@ -857,27 +857,3 @@ class SeedForm(
             field.widget.attrs["style"] = "width: 40rem;"
         if field := self.fields.get("species_comment"):
             field.widget.attrs["style"] = "width: 100%;"
-
-
-
-# TODO: use or remove
-# this basically works but is hard to unify
-# and it does not catch the special case of Individual.location_decorator / Outplanting relation
-"""
-@receiver(post_save)
-def generated_fields_updater(sender, **kwargs):
-    field_text_dependencies = {
-        "BotanicGarden": ("Individual", "ipen_garden_code",),
-    }
-
-    if sender.__name__ in field_text_dependencies:
-        dep = field_text_dependencies.get(sender.__name__)
-        instance = kwargs.get('instance', None)
-        print("SAVE", sender, instance, models)
-
-        queries = eval("Individual.objects.filter(%s=instance)" % dep[0])
-        for i in dep[1:]:
-            queries |= eval("Individual.objects.filter(%s=instance)" % i)
-        print(len(queries), queries)
-        #print(Individual.objects.filter(ipen_garden_code=instance))
-"""
