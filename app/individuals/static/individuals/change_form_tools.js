@@ -85,19 +85,19 @@ $(function() {
         const url = url_elem.getAttribute("data-individual-ipen-url");
 
         let params;
-        // in read-only views, fall back to query actual ipen
-        if (!document.querySelector("#id_ipen_country")) {
-            const match = /individual\/(\d+)/.exec(window.location.pathname);
-            if (match) {
-                params = {pk: match[1]};
-            }
+        const match = /individual\/(\d+)/.exec(window.location.pathname);
+        if (match) {
+            params = {pk: match[1]};
+        }
+        // in read-only views, fall back to query actual data from DB
         // otherwise, transfer current values and update ipen dynamically
-        } else {
+        if (document.querySelector("#id_ipen_country")) {
             params = {
                 ipen_country: $("#id_ipen_country").val(),
                 ipen_transfer_restricted: $("#id_ipen_transfer_restricted").val(),
                 ipen_garden_code: $("#id_ipen_garden_code").val(),
                 ipen_accession_number: $("#id_ipen_accession_number").val(),
+                accession_extension: $("#id_accession_extension").val(),
             };
             if (params.ipen_country) {
                 params.ipen_country = params.ipen_country.split(" ")[0];

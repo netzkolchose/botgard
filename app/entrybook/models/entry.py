@@ -249,7 +249,7 @@ class EntryForm(
                 field.widget.attrs["style"] = "width: 40rem;"
 
 
-def _validate_ipen_creation(code):
+def _validate_ipen_creation(template: str):
     from django.forms import ValidationError
     model = Entry(
         ipen_country="XX",
@@ -260,7 +260,7 @@ def _validate_ipen_creation(code):
     )
     model.pk = 1
     try:
-        generate_entry_ipen(model, code=code)
+        generate_entry_ipen(model, template=template)
     except Exception as e:
         raise ValidationError(f"{type(e).__name__}: {e}")
 
@@ -286,6 +286,6 @@ def generate_entry_ipen(entry: Entry, template: Optional[str] = None):
     return (
         Template(template)
         .render(Context({"self": entry}))
-        .replace("\n", "")
+        .replace("\r\n", "").replace("\n", "")
         .strip()
     )

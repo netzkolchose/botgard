@@ -292,7 +292,7 @@ def get_new_dispatch_number():
     return num
 
 
-def _validate_ipen_creation(code):
+def _validate_ipen_creation(template):
     from django.forms import ValidationError
     from individuals.models.individual import Individual
     from botman.models import BotanicGarden
@@ -305,7 +305,7 @@ def _validate_ipen_creation(code):
     )
     indi.pk = 1
     try:
-        generate_individual_ipen(indi, code=code)
+        generate_individual_ipen(indi, template=template)
     except Exception as e:
         raise ValidationError(f"{type(e).__name__}: {e}")
 
@@ -331,6 +331,6 @@ def generate_individual_ipen(individual, template: Optional[str] = None):
     return (
         Template(template)
         .render(Context({"self": individual}))
-        .replace("\n", "")
+        .replace("\r\n", "").replace("\n", "")
         .strip()
     )
