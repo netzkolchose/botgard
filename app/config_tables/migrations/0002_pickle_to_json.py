@@ -10,7 +10,6 @@ def pickle_to_json(apps, schema_editor):
     for obj in Model.objects.using(db).iterator():
         obj.settings_json = obj.settings
         obj.save(update_fields=["settings_json"])
-        obj.refresh_from_db()
 
 
 def json_to_pickle(apps, schema_editor):

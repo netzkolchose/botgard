@@ -102,11 +102,11 @@ class Individual(IndividualBase(unique_name="individual")):
     # --- generated fields ---
 
     # list of PKs of Outplanting
-    alive_outplantings_generated = PickledObjectField(
+    alive_outplantings_generated = models.JSONField(
         verbose_name=_("alive_outplantings_generated"),
         default=None, blank=True, null=True
     )
-    outplantings_generated = PickledObjectField(
+    outplantings_generated = models.JSONField(
         verbose_name=_("outplantings_generated"),
         default=None, blank=True, null=True
     )
