@@ -181,7 +181,7 @@ class IndividualAdmin(IndividualAdminMixin, ConfigurableTable):
     blacklist = ('id', '__str__', 'ipen_transfer_restricted', 'ipen_garden_code', 'ipen_accession_number',
                  'ipen_country', 'departments_generated', 'territories_generated', 'species',
                  'outplantings_generated', 'alive_outplantings_generated', 'is_alive_generated',
-                 'species_audit', 'found_coordinates')
+                 'species_audit', 'found_coordinates', 'outplanting_audit')
 
     list_display_links = ()
     search_fields = search_fields_compatible((

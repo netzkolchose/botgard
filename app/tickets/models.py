@@ -1,6 +1,7 @@
 from django.db import models
 from django.urls import reverse
 from django.contrib.auth.models import User
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from django.utils.safestring import mark_safe
 
@@ -115,7 +116,7 @@ class BasicTicket(models.Model, Configurable):
     def current_state_decorator(self):
         """Return state in <div> block with appropriate css class"""
         s = self.current_state
-        return mark_safe('<div class="ticket_state_%s">%s</div>' % (s, get_name_for_state(s)))
+        return format_html('<div class="ticket_state_{}">{}</div>', s, get_name_for_state(s))
     current_state_decorator.short_description = _("state")
     current_state_decorator.searchable_field = "current_state"
 
@@ -132,7 +133,7 @@ class BasicTicket(models.Model, Configurable):
         else: # self.current_state == 'D':
             link_text = _("reopen<br/>(ticket was discarded)")
         url = reverse("tickets:state", args=(self.pk,))
-        return mark_safe('<a href="%s" class="ticket_state_%s">%s</a>' % (url, self.current_state, link_text))
+        return format_html('<a href="{}" class="ticket_state_{}">{}</a>', url, self.current_state, link_text)
     next_step_decorator.short_description = _("next step")
 
 

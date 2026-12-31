@@ -111,6 +111,7 @@ ul.messagelist li {
 
 .button.default, input[type=submit].default, .submit-row input.default {
     background: #359e35;
+    text-transform: none;
 }
 
 .button.default:hover, input[type=submit].default:hover, .submit-row input.default:hover {

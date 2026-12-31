@@ -5,6 +5,7 @@ from typing import Union, Type, List, Optional
 from django.utils.translation import gettext_lazy as _
 from django.utils.encoding import force_str
 from django.db import models
+from django.template import Template, Context
 
 import config_app
 
@@ -311,19 +312,25 @@ def _validate_ipen_creation(code):
 
 config_app.register_key(
     "ipen_creation_individual",
-    default=""""{}-{}-{}-{}".format(
-str.upper(self.ipen_country),
-str.upper(self.ipen_transfer_restricted),
-str.upper(self.ipen_garden_code.code or "XX"),
-self.ipen_accession_number,
-)""",
-    description="A python one-liner that generates the full IPEN from an individual. The individual is available as `self`",
+    default="""
+{{self.ipen_country|upper}}
+-{{self.ipen_transfer_restricted}}
+-{% if self.ipen_garden_code.code %}{{self.ipen_garden_code.code|upper}}{% else %}XX{% endif %}
+-{{self.ipen_accession_number}}
+""".strip(),
+    description="A template that generates the full IPEN from an individual. The individual is available as `self`",
     validator=_validate_ipen_creation,
     translateable=False,
 )
 
 
-def generate_individual_ipen(individual, code=None):
-    if code is None:
-        code = config_app.get_value("ipen_creation_individual")
-    return eval(code, {"self": individual})
+def generate_individual_ipen(individual, template: Optional[str] = None):
+    if template is None:
+        template = config_app.get_value("ipen_creation_individual")
+
+    return (
+        Template(template)
+        .render(Context({"self": individual}))
+        .replace("\n", "")
+        .strip()
+    )

@@ -25,7 +25,6 @@ def my_tickets_list(request):
     return render(request, 'tickets/ticket_list.html', ctx)
 
 
-# implements the statechange of a ticket
 @login_required
 def state(request, forId):
 
@@ -33,7 +32,7 @@ def state(request, forId):
     the_ticket = the_ticket.get_full_ticket()
     change_list_url = reverse("admin:tickets_%s_changelist" % the_ticket.__class__.__name__.lower())
 
-    if request.GET.get("changeState", False):
+    if request.method == "POST":
         the_ticket.change_state()
         # back to list, if closed
         if the_ticket.current_state == "F":

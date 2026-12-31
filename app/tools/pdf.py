@@ -18,8 +18,22 @@ def create_pdf_response(filename):
     return response
 
 
+class NoFetcher(weasyprint.URLFetcher):
+
+    UNITTEST_LOG_URLS = False
+    LOGGED_URLS = []
+
+    def fetch(self, url, headers=None):
+        if self.UNITTEST_LOG_URLS:
+            self.LOGGED_URLS.append(url)
+        return weasyprint.urls.URLFetcherResponse(url)
+
+
 def render_html_to_pdf(markup: str) -> bytes:
-    renderer = weasyprint.HTML(string=markup)
+    renderer = weasyprint.HTML(
+        string=markup,
+        url_fetcher=NoFetcher(),
+    )
 
     fp = BytesIO()
     renderer.write_pdf(fp)

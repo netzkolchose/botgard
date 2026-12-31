@@ -1,6 +1,6 @@
-import bs4
-
 from .base import *
+from tools.pdf import NoFetcher
+
 
 class TestLabelsHTML(TestBase):
 
@@ -49,3 +49,58 @@ class TestLabelsHTML(TestBase):
             expect_unchecked_nomenclature=True,
         )
         self.assert_pdf(response.content, expected_size_cm=[21., 27.], expected_pages=3)
+
+    def test_html_label_no_url_fetching(self):
+        self.login(username="User1")
+
+        NoFetcher.UNITTEST_LOG_URLS = True
+
+        label_model = LabelDefinition.objects.create(
+            id_name="TAMPERED",
+            display_name="tampered",
+            type="individual",
+            format="html",
+            markup=f"""
+            <img src="{settings.FULL_SERVER_HOST}/imgsrc" />
+            <img src="file:///etc/passwd" />
+            """,
+            page_markup=f"""
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <link rel="stylesheet" href="{settings.FULL_SERVER_HOST}/link" />
+                <script src="{settings.FULL_SERVER_HOST}/script"></script>
+                <style>
+                    @page {{
+                        margin: 0;
+                        padding: 0;
+                        width: 20cm;
+                        height: 30cm;
+                    }}
+                    body {{
+                        padding: 0;
+                        margin: 0;
+                    }}
+                </style>
+            </head>
+            <body>{{{{content}}}}</body>
+            </html>
+            """
+        )
+
+        response = self.get_label_response(
+            label_model, "individual", Individual.objects.first(), "pdf",
+            expect_unchecked_nomenclature=True,
+        )
+        self.assert_pdf(response.content, expected_size_cm=[20, 30])
+
+        # check logged (and unfetched) urls
+        #   (scripts are not fetched by weasyprint)
+        self.assertEqual(
+            [
+                f"{settings.FULL_SERVER_HOST}/link",
+                f"{settings.FULL_SERVER_HOST}/imgsrc",
+                "file:///etc/passwd",
+            ],
+            NoFetcher.LOGGED_URLS,
+        )

@@ -1,7 +1,8 @@
-import json
+from django.contrib.sessions.models import Session
 
 from herbaria.models.specimen import HERBARIUM_SPECIMEN_TYPES
 from .base import *
+from ..models import PasswordResetCode
 
 
 class TestAutocomplete(TestBase):
@@ -16,6 +17,7 @@ class TestAutocomplete(TestBase):
         cls.garden = BotanicGarden.objects.create(
             code="GARD1",
             name="Garden 1",
+            created_by=cls.user,
         )
         cls.territory = Territory.objects.create(
             code="T1",
@@ -85,6 +87,23 @@ class TestAutocomplete(TestBase):
             )
             for i in range(9)
         ]
+
+        # -- some fixtures to protect from autocompletion discovery --
+        Group.objects.create(name="somegroup")
+        LogEntry.objects.create(
+            user=cls.user,
+            content_type=ContentType.objects.get_for_model(Individual),
+            object_id=cls.individuals[0].pk,
+            object_repr="some repr",
+            action_flag=1,
+            change_message="hello",
+        )
+        PasswordResetCode.objects.create(user=cls.user)
+        BookMark.objects.create(user=cls.user, title="the title")
+        Note.objects.create(user=cls.user, note="some note")
+        PlantImage.objects.create(individual=cls.individuals[0], image="/some/image.png", comment="some comment")
+        TableSettings.objects.create(user=cls.user, model="some_model", settings=["some column"])
+        KeyValue.objects.create(type="n", key="some_key", value_normal_text="some value")
 
     def setUp(self):
         self.login("User1")
@@ -848,7 +867,50 @@ class TestAutocomplete(TestBase):
         for query in ("groß", "gross", "stück"):
             cl.set_filters({"individual__id_name_generated__icontains": query})
             cl.assert_rows([
-                {"individual_link_decorator": self.individuals[2].id_name_generated},
-                {"individual_link_decorator": self.individuals[1].id_name_generated},
                 {"individual_link_decorator": self.individuals[0].id_name_generated},
+                {"individual_link_decorator": self.individuals[1].id_name_generated},
+                {"individual_link_decorator": self.individuals[2].id_name_generated},
             ])
+
+    def test_autocomplete_protected_models(self):
+        # for each model/field, use a term that *would* find something, if it was not protected
+        for id, term in (
+            ("auth-user-password", self.user.password[:1]),
+            ("auth-permission-codename", Permission.objects.all().first().codename[:1]),
+            ("auth-group-name", Group.objects.all().first().name[:1]),
+            ("sessions-session-session_key", Session.objects.all().first().session_key[:1]),
+            ("admin-logentry-change_message", "hello"),
+            ("BotGard-passwordresetcode-code", PasswordResetCode.objects.all().first().code[:1]),
+            ("botman-botanicgarden-created_by__password", self.user.password[:1]),
+            ("sidebar-bookmark-title", BookMark.objects.all().first().title[:1]),
+            ("sidebar-note-note", Note.objects.all().first().note[:1]),
+            ("plantimages-plantimage-note", PlantImage.objects.all().first().comment[:1]),
+            ("config_tables-tablesettings-model", TableSettings.objects.all().first().model[:1]),
+            ("config_app-keyvalue-value_normal_text", KeyValue.objects.filter(type="n").first().value_normal_text[:1]),
+        ):
+            with self.subTest(id=id, term=term):
+                response = self.request_autocomplete({"id": id, "term": term})
+                self.assertEqual(
+                    {
+                        "state": "none",
+                        "items": []
+                    },
+                    response,
+                )
+
+    def test_autocomplete_unprotected_models(self):
+        """
+        Check autocomplete results for things that are *close to* protected but available
+        """
+        for id, term, expected_items in (
+                ("auth-user-username", self.user.username[:1], ["User1"]),
+                # __-notation in id is not expanded in autocomplete
+                ("botman-botanicgarden-created_by__username", self.user.username[:1], []),
+        ):
+            with self.subTest(id=id, term=term):
+                response = self.request_autocomplete({"id": id, "term": term})
+                self.assertEqual(
+                    expected_items,
+                    response["items"],
+                    f"Got:\n{json.dumps(response, indent=2)}",
+                )

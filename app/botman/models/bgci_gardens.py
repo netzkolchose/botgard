@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from django.urls import reverse
 from django.utils.safestring import mark_safe
@@ -8,6 +9,7 @@ from django.contrib.auth import get_user_model
 from config_tables.admin import Configurable, configurable
 from ajax.autocomplete import AutoCompleteForm
 from tools.countries import ISO_COUNTRY_CHOICES
+from tools.decorators import email_decorator
 from BotGard import BotGardBaseModel
 
 
@@ -41,17 +43,14 @@ class BGCIGarden(BotGardBaseModel(unique_name="bgcigarden", custom_properties=Tr
     @configurable
     def bgci_link_decorator(self):
         url = f"https://gardensearch.bgci.org/garden/{self.bgci_id}"
-        return mark_safe('<a href="%s" target="_blank">%s</a>' % (url, _("website")))
+        return format_html('<a href="{}" target="_blank">{}</a>', url, _("website"))
     bgci_link_decorator.admin_order_field = 'website'
     bgci_link_decorator.short_description = _('BGCI website')
     bgci_link_decorator.as_csv = lambda s: s[s.index('<a href')+9:s.index('"', s.index('<a href')+9)] if "<a href" in s else s
 
     @configurable
     def email_link_decorator(self):
-        if self.email:
-            return mark_safe('<a href="mailto:%s">%s</a>' % (self.email, self.email[0:75]))
-        else:
-            return "-"
+        return email_decorator(self.email)
     email_link_decorator.admin_order_field = 'email'
     email_link_decorator.short_description = _('email')
     email_link_decorator.as_csv = lambda s: s[s.index('<a href')+16:s.index('"', s.index('<a href')+16)] if "<a href" in s else s

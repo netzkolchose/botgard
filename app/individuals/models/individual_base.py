@@ -17,8 +17,6 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.gis.db.models import PointField
 
-from picklefield.fields import PickledObjectField
-
 #from botman.models import BotanicGarden
 from seedcatalog.models import SeedCatalog
 from tools.countries import ISO_COUNTRY_CHOICES, get_iso_country_name

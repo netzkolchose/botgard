@@ -4,7 +4,7 @@ from typing import Optional, Type, Tuple
 
 import django.core.exceptions
 from django.shortcuts import render
-from django.http import JsonResponse, HttpRequest
+from django.http import JsonResponse, HttpRequest, HttpResponse
 from django.apps import apps
 from django.core.exceptions import FieldError, ValidationError
 from django.db import OperationalError, ProgrammingError, InternalError, transaction
@@ -18,8 +18,17 @@ from tools.search_fields import make_filter_term_compatible_with_natural_sort
 
 @login_required
 def model_fieldvalues_json(request):
-    """Return JsonResponse with list of values of model fields based on 'id' and 'term' GET variables.
-    'id' must be: appname-modelname-fieldname
+    """
+    Return JsonResponse with list of values of model fields based on 'id' and 'term' GET variables.
+    - 'id' must be: appname-modelname-fieldname
+    - 'term' is any string and results are
+        1. items that start with term
+        2. items that contain the term
+    - 'limit' is an optional string in the form: appname-modelname-fieldname (or field expansion)
+        This will limit the results to the ones which are referenced by the limit-model.
+        For example:
+            id="species-family-family", limit="individuals-individual-species__family_id"
+            restricts the returned families to the ones referenced by Individual.species.family
     """
     max_unique_items = 10
     max_items = 1000  # num items to read from db in case of duplicates within the first `max_unique_items`
@@ -32,7 +41,7 @@ def model_fieldvalues_json(request):
                 orderer = Func(order_field, template='(%(expressions)s) COLLATE "C"')
                 ordset = qset.order_by(orderer)
                 # force eval
-                dummy = ordset[0]
+                dummy = ordset.first()
                 return ordset
         except (OperationalError, ProgrammingError):
             return qset.order_by(order_field)
@@ -62,7 +71,7 @@ def model_fieldvalues_json(request):
                     return []
                 entries = _order_qset(entries, order_field)
                 # force eval
-                dummy = entries[0]
+                dummy = entries.first()
                 return entries
         except (FieldError, InternalError) as e:
             return None
@@ -81,30 +90,12 @@ def model_fieldvalues_json(request):
             sqlish = "icontains"
         return filters
 
-    def _reduce(Model, fieldname):
-        """Returns Model, fieldname tuple
-        This will change the model if fieldname is a foreign key query
-        Example: Individual, 'species__family__genus__icontains' 
-        will turn into
-        Family, genus__icontains
-        """
-        if not "__" in fieldname:
-            return Model, fieldname
-        names = fieldname.split("__")
-        for field in Model._meta.fields:
-            if field.name == names[0]:
-                if hasattr(field, "related_model"):
-                    FModel = field.related_model
-                    return _reduce(FModel, "__".join(names[1:]))
-        return Model, fieldname
-
     def _get_entries(
             Model: Type[models.Model],
             fieldname, terms, filter_mode: str,
             limit: Optional[Tuple[Type[models.Model], str]] = None,
             custom_prop: Optional[CustomProperty] = None
     ):
-        Model, fieldname = _reduce(Model, fieldname)
         # find entries that start with first term
         filters = _get_filters(fieldname, terms, filter_mode)
         if custom_prop:
@@ -155,7 +146,10 @@ def model_fieldvalues_json(request):
         if not terms:
             return JsonResponse({"state": "none", "items": []})
 
-        Model = apps.get_model(app, modelname)
+        Model = get_model_for_request(request, app, modelname, fieldname)
+        if Model is None:
+            return JsonResponse({"state": "none", "items": []})
+
 
         if field_permissions := getattr(Model, "field_permissions", None):
             if perm := field_permissions.get(fieldname):
@@ -201,19 +195,17 @@ def model_fieldvalues_json(request):
         if len(entries) == 1:
             filters = {fieldname+"__icontains": terms}
             try:
-                ret["fk"] = Model.objects.filter(**filters)[0].id
+                ret["fk"] = Model.objects.filter(**filters)[0].pk
             except IndexError:
                 ret = {"state": "none"}
         # print(ret)
         return JsonResponse(ret)
 
-    return _get_list(request)
     try:
         return _get_list(request)
-    except BaseException as e:
-        return JsonResponse({
-            "error": f"{e.__class__.__name__}: {e}"
-        }, status=500)
+    except:
+        traceback.print_exc()
+        return JsonResponse({"error": "bad request"}, status=400)
 
 
 @login_required
@@ -222,7 +214,7 @@ def choice_fieldvalues_json(request):
 
     app, modelname, fieldname = request.GET.get("id").split("-")
     term = request.GET.get("term", "").lower()
-    Model = apps.get_model(app, modelname)
+    Model = get_model_for_request(request, app, modelname, fieldname)
 
     if not term:
         return JsonResponse({"state": "empty"})
@@ -254,3 +246,29 @@ def choice_fieldvalues_json(request):
     }
 
     return JsonResponse(ret)
+
+
+def get_model_for_request(request: HttpRequest, app: str, modelname: str, fieldname: str):
+    """
+    Return the model class for the requested autocomplete id.
+    Return None if model is not available (protected)
+    """
+    if app in (
+            # django's
+            "sessions", "contenttype", "admin",
+            # third-party
+            "easy_thumbnails",
+            # own apps excluded from autocomplete
+            "sidebar", "BotGard", "config_tables", "config_app",
+    ):
+        return
+
+    if app == "auth":
+        if modelname != "user":
+            return
+        if fieldname not in ("username", "first_name", "last_name", "email"):
+            return
+
+    model_cls = apps.get_model(app, modelname)
+
+    return model_cls

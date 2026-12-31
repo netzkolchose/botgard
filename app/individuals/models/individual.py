@@ -18,6 +18,7 @@ from config_tables.admin import CustomSelectHeaderFilter
 from geo.util import geo_coord_to_html
 from species.models import Species
 from tools.admin_extensions import minimal_admin_context
+from tools.decorators import change_link_decorator, delete_link_decorator, icon_yes_no
 from tools.global_request import get_current_user
 from geo.widgets import BotGardOpenLayersWidget
 from tools.users import get_full_username
@@ -101,11 +102,11 @@ class Individual(IndividualBase(unique_name="individual")):
     # --- generated fields ---
 
     # list of PKs of Outplanting
-    alive_outplantings_generated = PickledObjectField(
+    alive_outplantings_generated = models.JSONField(
         verbose_name=_("alive_outplantings_generated"),
         default=None, blank=True, null=True
     )
-    outplantings_generated = PickledObjectField(
+    outplantings_generated = models.JSONField(
         verbose_name=_("outplantings_generated"),
         default=None, blank=True, null=True
     )
@@ -192,9 +193,11 @@ class Individual(IndividualBase(unique_name="individual")):
         for code in sorted(deps):
             department = deps[code]
             url = reverse("admin:individuals_department_change", args=(department.pk,))
-            links.append('<a href="%s" title="%s">%s</a> ' % (
-                url, department.name, department.full_code.replace(" ", "&nbsp;")))
-        return mark_safe("<br/>\n".join(links))
+            links.append(format_html(
+                '<a href="{}" title="{}">{}</a> ',
+                url, department.name, mark_safe(department.full_code.replace(" ", "&nbsp;"))
+            ))
+        return mark_safe("<br>\n".join(links))
 
     def _get_territories_html(self):
         links = []
@@ -204,22 +207,21 @@ class Individual(IndividualBase(unique_name="individual")):
         for code in sorted(deps):
             territory = deps[code]
             url = reverse("admin:individuals_territory_change", args=(territory.pk,))
-            links.append('<a href="%s" title="%s">%s</a> ' % (
-                url, territory.name, territory.code.replace(" ", "&nbsp;")))
-        return mark_safe("<br/>\n".join(links))
+            links.append(format_html(
+                '<a href="{}" title="{}">{}</a> ',
+                url, territory.name, mark_safe(territory.code.replace(" ", "&nbsp;"))
+            ))
+        return mark_safe("<br>\n".join(links))
 
     @configurable
     def change_link_decorator(self):
-        return _("show")
-
+        return change_link_decorator(self)
     change_link_decorator.short_description = _("show")
     change_link_decorator.exclude_csv = True
 
     @configurable
     def delete_link_decorator(self):
-        url = reverse("admin:individuals_individual_delete", args=(self.pk,))
-        return mark_safe('<a href="%s" class="deletelink">%s</a>' % (url, _("delete")))
-
+        return delete_link_decorator(self)
     delete_link_decorator.short_description = _("delete")
     delete_link_decorator.exclude_csv = True
 
@@ -232,14 +234,12 @@ class Individual(IndividualBase(unique_name="individual")):
             filename=self.ipen_generated,
             nomenclature_unchecked=not self.species.nomenclature_checked,
         )
-
     etikett_link_decorator.short_description = _("create label")
     etikett_link_decorator.exclude_csv = True
 
     @configurable
     def species_link_decorator(self):
-        url = reverse("admin:species_species_change", args=(self.species.pk,))
-        return mark_safe('<a href="%s">%s</a>' % (url, self.species))
+        return change_link_decorator(self.species, self.species, no_pen=True)
     species_link_decorator.short_description = __("species", "species", 1)
     species_link_decorator.admin_order_field = "species"
     # redirection to field for filter-list
@@ -261,7 +261,6 @@ class Individual(IndividualBase(unique_name="individual")):
     @configurable
     def endangering_decorator(self):
         return "%s" % self.species.protection_of_species
-
     endangering_decorator.short_description = _("endangering")
     endangering_decorator.admin_order_field = "species__protection_of_species"
     endangering_decorator.searchable_field = "species__protection_of_species"
@@ -280,9 +279,7 @@ class Individual(IndividualBase(unique_name="individual")):
 
     @configurable
     def nomenclature_checked_decorator(self):
-        icon_url = static('admin/img/icon-%s.svg' %
-                          {True: 'yes', False: 'no', None: 'unknown'}[self.species.nomenclature_checked])
-        return mark_safe(format_html('<img src="{}" alt="{}" />', icon_url, self.species.nomenclature_checked))
+        return icon_yes_no(self.species.nomenclature_checked)
     nomenclature_checked_decorator.short_description = _("nomenclature checked")
     nomenclature_checked_decorator.admin_order_field = "species__nomenclature_checked"
 
@@ -300,9 +297,7 @@ class Individual(IndividualBase(unique_name="individual")):
 
     @configurable
     def is_alive(self):
-        return mark_safe('<span class="icon-%s"></span>' % (
-            "yes" if self.is_alive_generated else "no",
-        ))
+        return icon_yes_no(self.is_alive_generated)
     is_alive.short_description = _("is alive")
     is_alive.admin_order_field = "is_alive_generated"
 
@@ -310,7 +305,6 @@ class Individual(IndividualBase(unique_name="individual")):
     def image_decorator(self):
         from plantimages.models import PlantImage
         from easy_thumbnails.files import get_thumbnailer
-        from easy_thumbnails.exceptions import InvalidImageFormatError
 
         qset = PlantImage.objects.filter(individual=self)
         if not qset.exists():
@@ -319,10 +313,13 @@ class Individual(IndividualBase(unique_name="individual")):
         url = "%s%s" % (settings.MEDIA_URL, image.image)
         try:
             thumb_url = get_thumbnailer(image.image)['preview'].url
-        except InvalidImageFormatError:
+        except:
             return ""
-        alt = image.comment
-        return mark_safe('<a href="%s" title="%s" target="_blank"><img src="%s" alt="%s"/></a>' % (url, alt, thumb_url, alt))
+        alt = image.comment or str(self)
+        return format_html(
+            '<a href="{}" title="{}" target="_blank"><img src="{}" alt="{}"/></a>',
+            url, alt, thumb_url, alt
+        )
     image_decorator.short_description = _("image")
     image_decorator.exclude_csv = True
 
@@ -759,6 +756,18 @@ class Seed(Individual):
         proxy = True
 
     @configurable
+    def change_link_decorator(self):
+        return change_link_decorator(self)
+    change_link_decorator.short_description = _("show")
+    change_link_decorator.exclude_csv = True
+
+    @configurable
+    def delete_link_decorator(self):
+        return delete_link_decorator(self)
+    delete_link_decorator.short_description = _("delete")
+    delete_link_decorator.exclude_csv = True
+
+    @configurable
     def family_single(self):
         return self.species.family.family
     family_single.short_description = _('family')
@@ -781,9 +790,7 @@ class Seed(Individual):
 
     @configurable
     def nomenclature_checked_decorator(self):
-        icon_url = static('admin/img/icon-%s.svg' %
-                          {True: 'yes', False: 'no', None: 'unknown'}[self.species.nomenclature_checked])
-        return mark_safe(format_html('<img src="{}" alt="{}" />', icon_url, self.species.nomenclature_checked))
+        return icon_yes_no(self.species.nomenclature_checked)
     nomenclature_checked_decorator.short_description = _("nomenclature checked")
     nomenclature_checked_decorator.admin_order_field = "species__nomenclature_checked"
     nomenclature_checked_decorator.searchable_field = "species__nomenclature_checked"
@@ -807,7 +814,7 @@ class Seed(Individual):
         catalog = SeedCatalog.objects.latest_editable_catalog()
         if not catalog:
             url = reverse("admin:seedcatalog_seedcatalog_add")
-            return mark_safe('<a href="%s">%s</a>' % (url, _("Create new catalog.")))
+            return format_html('<a href="{}">{}</a>', url, _("Create new catalog."))
 
         request = get_current_request()
         redirect = escape(request.path)
@@ -816,15 +823,17 @@ class Seed(Individual):
 
         if catalog.seed.filter(pk=self.pk).exists():
             url = reverse("seedcatalog:remove_seed", args=(self.pk, catalog.pk,))
-            return_string = '<a title="%s: %s" href="%s?_redirect=%s">%s</a>' % (
+            return_string = format_html(
+                '<a title="{}: {}" href="{}?_redirect={}">{}</a>',
                 _("catalog"), catalog, url, redirect, _("remove")
             )
         else:
             url = reverse("seedcatalog:add_seed_to_current", args=(self.pk,))
-            return_string = '<a title="%s: %s" href="%s?_redirect=%s">%s</a>' % (
+            return_string = format_html(
+                '<a title="{}: {}" href="{}?_redirect={}">{}</a>',
                 _("catalog"), catalog, url, redirect, _("add")
             )
-        return mark_safe(return_string)
+        return return_string
     seed_add_to_latest_catalog_decorator.short_description = _('add to current catalog')
     seed_add_to_latest_catalog_decorator.exclude_csv = True
     seed_add_to_latest_catalog_decorator.custom_header_filter = SeedInLatestCatalogFilter.create_header_filter()
@@ -848,27 +857,3 @@ class SeedForm(
             field.widget.attrs["style"] = "width: 40rem;"
         if field := self.fields.get("species_comment"):
             field.widget.attrs["style"] = "width: 100%;"
-
-
-
-# TODO: use or remove
-# this basically works but is hard to unify
-# and it does not catch the special case of Individual.location_decorator / Outplanting relation
-"""
-@receiver(post_save)
-def generated_fields_updater(sender, **kwargs):
-    field_text_dependencies = {
-        "BotanicGarden": ("Individual", "ipen_garden_code",),
-    }
-
-    if sender.__name__ in field_text_dependencies:
-        dep = field_text_dependencies.get(sender.__name__)
-        instance = kwargs.get('instance', None)
-        print("SAVE", sender, instance, models)
-
-        queries = eval("Individual.objects.filter(%s=instance)" % dep[0])
-        for i in dep[1:]:
-            queries |= eval("Individual.objects.filter(%s=instance)" % i)
-        print(len(queries), queries)
-        #print(Individual.objects.filter(ipen_garden_code=instance))
-"""

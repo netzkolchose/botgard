@@ -18,7 +18,7 @@ def full_ipen_view(request):
 
     instance = Individual()
     instance.ipen_country = "xx"
-    instance.ipen_transfer_restricted = "x"
+    instance.ipen_transfer_restricted = "0"
     instance.ipen_garden_code = BotanicGarden(code="xxx")
     instance.ipen_accession_number = "x"
 

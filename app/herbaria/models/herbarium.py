@@ -15,6 +15,7 @@ from django.contrib.auth import get_user_model
 
 from config_tables.admin import configurable, Configurable
 from BotGard import BotGardBaseModel
+from tools.decorators import delete_link_decorator, change_link_decorator
 
 
 class Herbarium(BotGardBaseModel(unique_name="herbarium", custom_properties=True)):
@@ -22,6 +23,7 @@ class Herbarium(BotGardBaseModel(unique_name="herbarium", custom_properties=True
     class Meta:
         verbose_name = _("Herbarium")
         verbose_name_plural = _("Herbarium")
+        ordering = ("date_created", )
 
     _id_field = "name"
 
@@ -45,21 +47,17 @@ class Herbarium(BotGardBaseModel(unique_name="herbarium", custom_properties=True
     @configurable
     def __str__(self):
         return self.name
-
     __str__.admin_order_field = 'name'
     __str__.short_description = _('Herbarium')
 
     @configurable
     def change_link_decorator(self):
-        return _("show")
-
+        return change_link_decorator(self)
     change_link_decorator.short_description = _("show")
     change_link_decorator.exclude_csv = True
 
     @configurable
     def delete_link_decorator(self):
-        url = reverse("admin:herbaria_herbarium_delete", args=(self.pk,))
-        return mark_safe('<a href="%s" class="deletelink">%s</a>' % (url, _("delete")))
-
+        return delete_link_decorator(self)
     delete_link_decorator.short_description = _("delete")
     delete_link_decorator.exclude_csv = True

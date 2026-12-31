@@ -8,15 +8,6 @@ from django.db import models
 from django.urls import reverse_lazy
 
 
-def check_user_can_write(user):
-    if not user.is_staff or not user.is_active:
-        return False
-    # TODO: This checks for ANY add/delete permission
-    for p in user.get_all_permissions():
-        if "add_" in p or "delete_" in p:
-            return True
-    return False
-
 
 def check_user_has_permissions(user, *permissions: str):
     """
@@ -117,26 +108,6 @@ def login_required(
     return actual_decorator
 
 
-
-def write_permission_required(
-        function=None,
-        redirect_field_name=REDIRECT_FIELD_NAME,
-        login_url: Optional[str] = None,
-):
-    """
-    Decorator for views that checks that the user is logged in and has write permission,
-    redirecting to the log-in page if necessary.
-    """
-    actual_decorator = user_passes_test(
-        lambda u: u.is_authenticated and check_user_can_write(u),
-        login_url=login_url or reverse_lazy("botman:no_permission"),
-        redirect_field_name=redirect_field_name
-    )
-    if function:
-        return actual_decorator(function)
-    return actual_decorator
-
-
 def permission_required(
         *permissions: str,
         redirect_field_name=REDIRECT_FIELD_NAME,
@@ -144,7 +115,9 @@ def permission_required(
 ):
     """
     Decorator for views that checks that the user is logged in and has certain permission,
-    redirecting to the log-in page if necessary.
+    redirecting to `login_url` or botman:no_permission.
+
+    Permissions have the syntax: `individuals.change_individual`
     """
     actual_decorator = user_passes_test(
         lambda u: u.is_authenticated and check_user_has_permissions(u, *permissions),
@@ -164,7 +137,7 @@ def admin_required(
     redirecting to the log-in page if necessary.
     """
     actual_decorator = user_passes_test(
-        lambda u: u.is_superuser,
+        lambda u: u.is_authenticated and u.is_superuser,
         login_url=login_url or reverse_lazy("botman:no_permission"),
         redirect_field_name=redirect_field_name
     )

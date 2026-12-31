@@ -1,6 +1,7 @@
 from typing import Union, Optional
 
 from django.urls import reverse
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from django.utils.safestring import mark_safe
 
@@ -72,11 +73,12 @@ def label_link_decorator(
 
     qset = LabelDefinition.objects.filter(type=label_class)
     if not qset.exists():
-        return mark_safe('<a href="%s?type=%s">%s</a>!' % (
+        return format_html(
+            '<a href="{}?type={}">{}</a>!',
             reverse("admin:labels_labeldefinition_add"),
             label_class,
             _("define a label first"),
-        ))
+        )
 
     filename = valid_filename(filename or _("label"))
 
@@ -87,14 +89,15 @@ def label_link_decorator(
 
     # only single label defined?
     if qset.count() == 1:
-        return mark_safe('<a class="%s" %s href="%s?filename=%s&format=%s">%s</a>' % (
+        return format_html(
+            '<a class="{}" {} href="{}?filename={}&format={}">{}</a>',
             "label-link" + (" nomenclature-unchecked" if nomenclature_unchecked else ""),
             confirmation_text,
             reverse("labels:%s" % label_class, args=(qset[0].pk, object_pk)),
             filename,
             format,
             qset[0].display_name,
-        ))
+        )
 
     labels = list(qset)
     labels.sort(key=lambda l: l.display_name)

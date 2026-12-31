@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from django.urls import reverse
 from django.utils.safestring import mark_safe
@@ -7,6 +8,7 @@ from django.conf import settings
 
 from config_tables.admin import Configurable, configurable
 from ajax.autocomplete import AutoCompleteForm
+from tools.decorators import email_decorator, change_link_decorator, delete_link_decorator
 from tools.urls import full_url
 import config_app
 from BotGard import BotGardBaseModel
@@ -86,7 +88,10 @@ class BotanicGarden(BotGardBaseModel(unique_name="garden", custom_properties=Tru
     @configurable
     def website_link_decorator(self):
         if self.website:
-            return mark_safe('<a href="%s" target="_blank">%s</a>' % (full_url(self.website), self.website[0:40]))
+            return format_html(
+                '<a href="{}" target="_blank">{}</a>',
+                full_url(self.website), self.website[0:40],
+            )
         else:
             return "-"
     website_link_decorator.admin_order_field = 'website'
@@ -97,7 +102,7 @@ class BotanicGarden(BotGardBaseModel(unique_name="garden", custom_properties=Tru
     def bgci_link_decorator(self):
         if self.bgci_id:
             url = f"https://gardensearch.bgci.org/garden/{self.bgci_id}"
-            return mark_safe('<a href="%s" target="_blank">%s</a>' % (url, self.bgci_id))
+            return format_html('<a href="{}" target="_blank">{}</a>', url, self.bgci_id)
         else:
             return "-"
     bgci_link_decorator.admin_order_field = 'bgci_id'
@@ -106,10 +111,7 @@ class BotanicGarden(BotGardBaseModel(unique_name="garden", custom_properties=Tru
 
     @configurable
     def email_link_decorator(self):
-        if self.email:
-            return mark_safe('<a href="mailto:%s">%s</a>' % (self.email, self.email[0:75]))
-        else:
-            return "-"
+        return email_decorator(self.email)
     email_link_decorator.admin_order_field = 'email'
     email_link_decorator.short_description = _('email')
     email_link_decorator.as_csv = lambda s: s[s.index('<a href')+16:s.index('"', s.index('<a href')+16)] if "<a href" in s else s
@@ -117,21 +119,19 @@ class BotanicGarden(BotGardBaseModel(unique_name="garden", custom_properties=Tru
     @configurable
     def label_link_decorator(self):
         from labels import label_link_decorator
-        return mark_safe(label_link_decorator("garden", self.pk, self.name))
-        #return '<a href="%s" target="_blank">%s</a>' % (
-        #    reverse('botman:label_shipping', args=(self.pk,)), _('label'))
+        return label_link_decorator("garden", self.pk, self.name)
     label_link_decorator.short_description = _('label')
     label_link_decorator.exclude_csv = True
 
     @configurable
     def change_link_decorator(self):
-        return mark_safe('<a href="%d/" class="changelink">%s</a>' % (self.pk, _('show')))
+        return change_link_decorator(self)
     change_link_decorator.short_description = _('show')
     change_link_decorator.exclude_csv = True
 
     @configurable
     def delete_link_decorator(self):
-        return mark_safe('<a href="%d/delete/" class="deletelink">%s</a>' % (self.pk, _('delete')))
+        return delete_link_decorator(self)
     delete_link_decorator.short_description = _('delete')
     delete_link_decorator.exclude_csv = True
 

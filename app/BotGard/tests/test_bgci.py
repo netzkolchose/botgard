@@ -119,10 +119,9 @@ class TestBGCI(TestBase):
 
                 response = self.client.get(reverse("botman:map_bgci"))
                 if expect_access:
-                    self.assertEqual(200, response.status_code)
+                    self.assert_response(response, status=200)
                 else:
-                    self.assertEqual(302, response.status_code)
-                    self.assertIn("no_permission", response.headers.get("Location") or "")
+                    self.assert_response(response, no_permission=True)
 
     def test_map_bgci_admin_permissions(self):
         """
@@ -140,7 +139,7 @@ class TestBGCI(TestBase):
                 self.login(username)
                 try:
                     response = self.client.get(reverse("admin:botman_botanicgarden_changelist"))
-                    self.assertEqual(200, response.status_code)
+                    self.assert_response(response, status=200)
                     if expect_access:
                         self.assertIn(reverse("botman:map_bgci").encode(), response.content)
                     else:
@@ -148,3 +147,18 @@ class TestBGCI(TestBase):
 
                 finally:
                     self.client.logout()
+
+    def test_map_bgci_view_no_gardens(self):
+        self.login("User1")
+
+        response = self.client.get(reverse("botman:map_bgci"))
+        self.assert_response(response, status=200)
+
+    def test_map_bgci_view(self):
+        self.create_gardens("Berlin", "Tokyo")
+        self.create_bgci_gardens("Berlin", "Tokyo", "Bern", "Tokaido")
+
+        self.login("User1")
+
+        response = self.client.get(reverse("botman:map_bgci"))
+        self.assert_response(response, status=200)

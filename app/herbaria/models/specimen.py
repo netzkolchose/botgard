@@ -20,6 +20,7 @@ from config_tables.admin import configurable, Configurable
 from ajax.autocomplete import AutoCompleteForm
 from individuals.models import Individual
 from individuals.numbers import get_new_herbarium_specimen_accession_number
+from tools.decorators import delete_link_decorator, change_link_decorator
 from tools.global_request import get_current_user
 from BotGard import BotGardBaseModel
 
@@ -68,6 +69,7 @@ class HerbariumSpecimen(BotGardBaseModel(unique_name="herbariumspecimen", custom
     class Meta:
         verbose_name = _("Specimen")
         verbose_name_plural = _("Specimens")
+        ordering = ("collection_date", "herbarium__date_created", "individual__accession_number")
 
     herbarium = models.ForeignKey(
         to="herbaria.Herbarium",
@@ -125,7 +127,6 @@ class HerbariumSpecimen(BotGardBaseModel(unique_name="herbariumspecimen", custom
     @configurable
     def __str__(self):
         return _("Specimen of {}").format(self.individual.id_name_generated)
-
     __str__.admin_order_field = 'individual.id_name_generated'
     __str__.short_description = _('Specimen')
 
@@ -134,22 +135,19 @@ class HerbariumSpecimen(BotGardBaseModel(unique_name="herbariumspecimen", custom
 
     @configurable
     def change_link_decorator(self):
-        return _("show")
-
+        return change_link_decorator(self)
     change_link_decorator.short_description = _("show")
     change_link_decorator.exclude_csv = True
 
     @configurable
     def delete_link_decorator(self):
-        url = reverse("admin:herbaria_herbariumspecimen_delete", args=(self.pk,))
-        return mark_safe('<a href="%s" class="deletelink">%s</a>' % (url, _("delete")))
-
+        return delete_link_decorator(self)
     delete_link_decorator.short_description = _("delete")
     delete_link_decorator.exclude_csv = True
 
     @configurable
     def individual_link_decorator(self):
-        return mark_safe(format_html(
+        return format_html(
             """
             <a href="{}">{}</a> (<a href="{}">{}</a>)
             """,
@@ -157,7 +155,7 @@ class HerbariumSpecimen(BotGardBaseModel(unique_name="herbariumspecimen", custom
             self.individual.accession_number,
             reverse("admin:species_species_change", args=(self.individual.species.pk,)),
             self.individual.species.full_name(with_author=False),
-        ))
+        )
     individual_link_decorator.short_description = _("individual")
     individual_link_decorator.admin_order_field = "individual__id_name_generated"
 
@@ -171,7 +169,6 @@ class HerbariumSpecimen(BotGardBaseModel(unique_name="herbariumspecimen", custom
             filename=f"{name}-{self.pk}",
             nomenclature_unchecked=not self.individual.species.nomenclature_checked,
         )
-
     label_link_decorator.short_description = _("create label")
     label_link_decorator.exclude_csv = True
 

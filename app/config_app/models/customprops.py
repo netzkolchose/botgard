@@ -6,6 +6,8 @@ from django.utils.safestring import mark_safe
 from django.contrib.admin import SimpleListFilter
 from django.contrib.auth import get_user_model
 
+from tools.decorators import change_link_decorator, icon_yes_no
+
 User = get_user_model()
 
 CUSTOM_PROPERTY_MODEL_TYPES = ("bool", "text", "user")
@@ -201,7 +203,7 @@ class CustomProperty(models.Model):
         return PropertyFilter
 
     def change_link_decorator(self):
-        return mark_safe('<a href="%d/" class="changelink">%s</a>' % (self.pk, _('show')))
+        return change_link_decorator(self)
     change_link_decorator.short_description = _('show')
     change_link_decorator.exclude_csv = True
 
@@ -230,9 +232,7 @@ class PropertyValueBool(models.Model):
         return f"{self.__class__.__name__}({self.property.pk}): {self.__str__()}"
 
     def value_decorator(self):
-        return mark_safe('<span class="icon-%s"></span>' % (
-            "yes" if self.value else "no",
-        ))
+        return icon_yes_no(self.value)
 
 
 class PropertyValueText(models.Model):

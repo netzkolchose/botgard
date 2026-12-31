@@ -1,5 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.db import models, OperationalError
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy as __
 from django.utils.safestring import mark_safe
@@ -13,6 +14,7 @@ from config_tables.admin import configurable, Configurable
 from geo.widgets import BotGardOpenLayersWidget
 import config_app
 from BotGard import BotGardBaseModel
+from tools.decorators import change_link_decorator, delete_link_decorator
 
 
 def _validate_hide_department_name(value):
@@ -134,29 +136,27 @@ class Territory(CalcOutplantingsMixin, BotGardBaseModel(unique_name="territory",
 
     @configurable
     def change_link_decorator(self):
-        url = reverse("admin:individuals_territory_change", args=(self.pk,))
-        return mark_safe('<a href="%s" class="changelink">%s</a>' % (url, _("show")))
+        return change_link_decorator(self)
     change_link_decorator.short_description = _("show")
     change_link_decorator.exclude_csv = True
 
     @configurable
     def delete_link_decorator(self):
-        url = reverse("admin:individuals_territory_delete", args=(self.pk,))
-        return mark_safe('<a href="%s" class="deletelink">%s</a>' % (url, _("delete")))
+        return delete_link_decorator(self)
     delete_link_decorator.short_description = _("delete")
     delete_link_decorator.exclude_csv = True
 
     @configurable
     def list_link_decorator(self):
         url = reverse("individuals:checklist_territory", args=(self.pk,))
-        return mark_safe('<a href="%s">%s</a>' % (url, _("generate list")))
+        return format_html('<a href="{}">{}</a>', url, _("generate list"))
     list_link_decorator.short_description = _("List of individuals")
     list_link_decorator.exclude_csv = True
 
     @configurable
     def list_alive_link_decorator(self):
         url = reverse("individuals:checklist_territory", args=(self.pk,)) + "?alive=1"
-        return mark_safe('<a href="%s">%s</a>' % (url, _("generate list")))
+        return format_html('<a href="{}">{}</a>', url, _("generate list"))
     list_alive_link_decorator.short_description = _("List of alive individuals")
     list_alive_link_decorator.exclude_csv = True
 
@@ -259,28 +259,27 @@ class Department(CalcOutplantingsMixin, BotGardBaseModel(unique_name="department
 
     @configurable
     def change_link_decorator(self):
-        return mark_safe('<a href="%d/" class="changelink">%s</a>' % (self.pk, _("show")))
+        return change_link_decorator(self)
     change_link_decorator.short_description = _("show")
     change_link_decorator.exclude_csv = True
 
     @configurable
     def list_link_decorator(self):
         url = reverse("individuals:checklist_department", args=(self.pk,))
-        return mark_safe('<a href="%s">%s</a>' % (url, _("generate list")))
+        return format_html('<a href="{}">{}</a>', url, _("generate list"))
     list_link_decorator.short_description = _("List of individuals")
     list_link_decorator.exclude_csv = True
 
     @configurable
     def list_alive_link_decorator(self):
         url = reverse("individuals:checklist_department", args=(self.pk,)) + "?alive=1"
-        return mark_safe('<a href="%s">%s</a>' % (url, _("generate list")))
+        return format_html('<a href="{}">{}</a>', url, _("generate list"))
     list_alive_link_decorator.short_description = _("List of alive individuals")
     list_alive_link_decorator.exclude_csv = True
 
     @configurable
     def delete_link_decorator(self):
-        url = reverse("admin:individuals_department_delete", args=(self.pk,))
-        return mark_safe('<a href="%s" class="deletelink">%s</a>' % (url, _("delete")))
+        return delete_link_decorator(self)
     delete_link_decorator.short_description = _("delete")
     delete_link_decorator.exclude_csv = True
 

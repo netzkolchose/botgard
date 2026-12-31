@@ -21,8 +21,13 @@ class SeedCatalogAdmin(admin.ModelAdmin):
             'fields' : ('preface', )
         })
     )
-    list_display = ('__str__', 'manage_seed_decorator', 'generate_catalog_decorator',
-                    'pdf_file_decorator')
+    list_display = (
+        '__str__',
+        'is_finalized',
+        'manage_seed_decorator',
+        'generate_catalog_decorator',
+        'pdf_file_decorator',
+    )
 
     #save_on_top = True
     change_form_template = "seedcatalog/change_form.html"
@@ -32,7 +37,7 @@ class SeedCatalogAdmin(admin.ModelAdmin):
 
     def render_change_form(self, request, context, add=False, change=False, form_url='', obj=None):
         """
-        Insert finalize permission to render-context
+        Add finalize-catalog permission to template-context
         """
         context = context or {}
         context["can_finalize"] = \

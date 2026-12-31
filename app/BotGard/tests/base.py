@@ -29,6 +29,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.contrib.auth.models import Permission, Group
 from django.contrib.auth import get_user_model
 from django.contrib.admin.models import LogEntry
+from django.contrib.gis import geos
 from django.http import HttpRequest, HttpResponse, QueryDict
 import django.contrib.admin
 from django.contrib.gis import geos
@@ -45,7 +46,9 @@ from tickets.models import *
 from seedcatalog.models import *
 from herbaria.models import *
 from meta.models import *
-from meta.models import *
+from sidebar.models import *
+from plantimages.models import *
+from config_tables.models import *
 
 from . import fixtures
 from .fixtures import create_permission_group, create_test_fixtures
@@ -104,6 +107,24 @@ class TestBase(TestCase):
 
     DEFAULT_PASSWORD = fixtures.DEFAULT_PASSWORD
 
+    @classmethod
+    def create_user(cls, username: str, *permissions: str):
+        user = User.objects.create_user(
+            username=username,
+            email=f"{username}@example.com",
+            password=cls.DEFAULT_PASSWORD,
+            is_active=True,
+            is_staff=True,
+        )
+        perm_list = []
+        for perm in permissions:
+            model_name, code_name = perm.split(".", maxsplit=1)
+            perm_list.append(Permission.objects.get(
+                content_type__model=model_name,
+                codename=code_name,
+            ))
+        user.user_permissions.set(perm_list)
+
     def assertEqualNice(self, a, b, msg=None):
         if a != b:
             full_msg = f"\nExpected:\n{pprint.pformat(a)}\nGot:\n{pprint.pformat(b)}"
@@ -117,9 +138,17 @@ class TestBase(TestCase):
             if model._meta.label_lower not in INVISIBLE_MODELS
         ]
 
-    def get_model_admins(self) -> List[Tuple[Type[models.Model], admin.ModelAdmin]]:
+    def get_model_admins(
+            self,
+            configurable: bool = False,
+            visible: bool = False,
+    ) -> List[Tuple[Type[models.Model], admin.ModelAdmin]]:
         admins = []
         for klass, admin in django.contrib.admin.site._registry.items():
+            if configurable and not isinstance(admin, Configurable):
+                continue
+            if visible and f"{klass._meta.app_label}.{klass._meta.model_name}" in INVISIBLE_MODELS:
+                continue
             admins.append((klass, admin))
         admins.sort(key=lambda t: t[0]._meta.label_lower)
         return admins
@@ -186,15 +215,30 @@ class TestBase(TestCase):
             self,
             response: HttpResponse,
             status: Optional[int] = None,
+            redirect: Optional[str] = None,
+            no_permission: bool = False,
             msg: Optional[str] = None
     ):
         if msg:
             msg = f", {msg}"
         else:
             msg = ""
+        if rd := response.headers.get("Location"):
+            msg += f"\nResponse redirect: {rd}"
+        if response.content:
+            msg += f"\nRepsponse content: {response.content[:200]}"
+
         if status is not None:
             if response.status_code != status:
                 raise AssertionError(f"Expected status {status}, got {response.status_code}{msg}",)
+
+        if redirect is not None:
+            self.assertEqual(302, response.status_code, msg)
+            self.assertIn(redirect, response.headers.get("Location") or "", msg)
+
+        if no_permission:
+            self.assertEqual(302, response.status_code, msg)
+            self.assertIn("no_permission", response.headers.get("Location") or "", msg)
 
     def assert_no_warning(self, response: HttpResponse):
         for pattern in (
@@ -503,6 +547,7 @@ class ChangeListForm:
         self.fields: List[ChangeListForm.FormField] = []
         self.headers: List[ChangeListForm.Header] = []
         self.rows: List[Dict[str, Any]] = []
+        self.rows_html: List[Dict[str, str]] = []
         self.num_pages = 0
         self.request()
 
@@ -575,12 +620,15 @@ class ChangeListForm:
                 post_data = self.parent.get_form_data(form)
                 post_data["_confirmation_yes_button"] = ""
                 response = self.parent.client.post(self.url, data=dict(post_data), follow=True)
-        self.parent.assert_response(response, 200, f"For action '{action_name}'")
+        self.parent.assert_response(response, 200, msg=f"For action '{action_name}'")
         return response
 
     def request(self):
         response = self.parent.client.get(self.url, query_params=self.query_params)
-        self.parent.assertEqual(200, response.status_code)
+        self.parent.assert_response(
+            response, status=200,
+            msg=f"\nURL: {self.url}\nQUERY: {self.query_params}",
+        )
         self.parent.assert_no_warning(response)
         self.parse(response.content.decode())
 
@@ -588,6 +636,7 @@ class ChangeListForm:
         self.soup = bs4.BeautifulSoup(html, features="html.parser")
         self.fields = []
         self.rows = []
+        self.rows_html = []
         if expect_table:
             self._parse_form()
             self._parse_table()
@@ -599,6 +648,12 @@ class ChangeListForm:
                 return field
         sorted_names = sorted(f.name for f in self.fields)
         raise AssertionError(f"Form field '{name_or_element}' not found, got only {sorted_names}")
+
+    def get_header(self, name: str) -> Header:
+        for head in self.headers:
+            if head.name == name:
+                return head
+        raise AssertionError(f"Header '{name}' not found in {self.model_name} ModelAdmin")
 
     def get_row(self, **filters) -> Dict[str, Any]:
         row = self.find_row(**filters)
@@ -762,7 +817,7 @@ class ChangeListForm:
                 ]),
             },
         )
-        self.parent.assertEqual(302, response.status_code)  # redirects to changelist
+        self.parent.assert_response(response, redirect=self.url)  # redirects to changelist
 
         self.request()
         if not not_in_new_columns:
@@ -784,20 +839,28 @@ class ChangeListForm:
                     ret[h.name]["limit"] = ac_limit
         return ret
 
-    def assert_rows(self, rows: List[dict], msg: Optional[str] = None):
+    def assert_rows(
+            self,
+            rows: List[dict],
+            msg: Optional[str] = None,
+            html: bool = False,
+    ):
         """
         Assert that current display rows matches the list of `rows` provided.
-        Ignores extra columns in changelist
+        Ignores additional columns in changelist which are not in `rows`
         """
+        table_rows = self.rows_html if html else self.rows
+
         if msg:
             msg = f"\n{msg}"
         else:
             msg = ""
-        if len(rows) != len(self.rows):
+        if len(rows) != len(table_rows):
             raise AssertionError(
-                f"Expected {len(rows)} rows, got {len(self.rows)}:\n{pprint.pformat(self.rows)}{msg}"
+                f"Expected {len(rows)} rows, got {len(table_rows)}:\n{pprint.pformat(table_rows)}{msg}"
             )
-        for i, (expected_row, row) in enumerate(zip(rows, self.rows)):
+
+        for i, (expected_row, row) in enumerate(zip(rows, table_rows)):
             for key, expected_value in expected_row.items():
                 if key not in row:
                     raise AssertionError(
@@ -806,8 +869,49 @@ class ChangeListForm:
                 self.parent.assertEqual(
                     expected_value,
                     row[key],
-                    f"In {i}th row. Got:\n{pprint.pformat(self.rows)}{msg}"
+                    f"In {i}th row. Got:\n{pprint.pformat(table_rows)}{msg}"
                 )
+
+    def assert_rows_list(
+            self,
+            rows: List[List[str]],
+            msg: Optional[str] = None,
+            html: bool = False,
+            limit_rows: Optional[int] = None,
+    ):
+        """
+        Assert that current display rows matches the list of `rows` exactly.
+        Column order matters! The action-checkbox is not considered!
+        """
+        table_rows = self.rows_html if html else self.rows
+
+        if msg:
+            msg = f"\n{msg}"
+        else:
+            msg = ""
+
+        if limit_rows:
+            table_rows = table_rows[:limit_rows]
+
+        for i, (expected_row, row) in enumerate(zip(rows, table_rows)):
+            row = list(row[key] for key in row.keys() if key != "action-checkbox")
+            for j, (expected_cell, cell) in enumerate(zip(expected_row, row)):
+                self.parent.assertEqual(
+                    expected_cell,
+                    cell,
+                    f"In {i}th row, {j}th column.\nGot:\n{cell}\nExpected:\n{expected_cell}"
+                    f"\nGot full table:\n{pprint.pformat(table_rows)}{msg}"
+                )
+            self.parent.assertEqual(
+                list(expected_row),
+                row,
+                f"In {i}th row. Got:\n{pprint.pformat(table_rows)}{msg}"
+            )
+
+        if len(rows) != len(table_rows):
+            raise AssertionError(
+                f"Expected {len(rows)} rows, got {len(table_rows)}:\n{pprint.pformat(table_rows)}{msg}"
+            )
 
     def get_autocomplete_response(
             self,
@@ -928,7 +1032,8 @@ class ChangeListForm:
 
         for tr in table.find("tbody").find_all("tr"):
             row = {}
-            for td in itertools.chain(tr.find_all("td"), tr.find_all("th")):
+            row_html = {}
+            for col_idx, td in enumerate(itertools.chain(tr.find_all(["td", "th"]))):
                 name = None
                 for klass in td.attrs["class"]:
                     if klass == "action-checkbox":
@@ -942,7 +1047,12 @@ class ChangeListForm:
                 if inp := td.find("input"):
                     value = self.get_form_field(inp)
                 row[name] = value
+                # get html contents, but skip the edit-link in first row
+                if col_idx == 1 and (inner := td.find("a")):
+                    td = inner
+                row_html[name] = td.decode_contents(formatter="html").strip()
             self.rows.append(row)
+            self.rows_html.append(row_html)
 
     def _parse_paginator(self):
         p = self.soup.find("p", {"class": "paginator"})
