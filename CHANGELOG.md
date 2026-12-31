@@ -8,10 +8,13 @@ The version number is semantic. Changes mean:
   - new features
   - fixes
 
-## v3.2.1 (2026/12)
+## v3.3.0 (2026/12)
 - security fixes:
-  - csrf protection for edit-seed views
-
+  - csrf protection for edit-seed and ticket views
+  - autocomplete protection 
+  - remove pickle-fields from database
+  - no use of eval()
+  - no url fetching by weasyprint
 
 ## v3.2.0 (2026/12)
 - fix updating individual "is alive" and the autplantings-audit when editing or deleting outplantings
